@@ -12,6 +12,7 @@ import com.tyami.forlaism.item.GarbageMetalItem;
 import com.tyami.forlaism.item.GarbageMetalItem;
 import com.tyami.forlaism.item.QuantumWrenchItem;
 import com.tyami.forlaism.item.GarbageMetalTier;
+import com.tyami.forlaism.item.RocketRifleItem;
 import com.tyami.forlaism.item.HaloOfTheAdventItem;
 import com.tyami.forlaism.item.HaloOfTheFirmamentItem;
 import com.tyami.forlaism.item.HaniwainiumArmorMaterial;
@@ -21,9 +22,11 @@ import com.tyami.forlaism.item.MadoromuItem;
 import com.tyami.forlaism.item.MugenkakuItem;
 import com.tyami.forlaism.item.ForlaismWeatherControllerItem;
 import com.tyami.forlaism.item.RegaliaOfTheFactotumItem;
+import com.tyami.forlaism.item.RocketRifleItem;
 import com.tyami.forlaism.item.SovereignScepterSwordItem;
 import com.tyami.forlaism.item.StarOreBookItem;
 import com.tyami.forlaism.item.TokinoStaffTier3Item;
+import com.tyami.forlaism.item.RocketShotgunItem;
 
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
@@ -1604,6 +1607,17 @@ public static final RegistryObject<Item> SAKURAGINIUM_BOOTS =
                         new Item.Properties().fireResistant()
                 ));
 
+public static final RegistryObject<Item> BASIC_PARTS =
+        ITEMS.register("basic_parts",
+                () -> new Item(new Item.Properties()));
+
+public static final RegistryObject<Item> ROCKET_SHOTGUN =
+        ITEMS.register("rocket_shotgun",
+                () -> new RocketShotgunItem(new Item.Properties()));
+
+public static final RegistryObject<Item> ROCKET_RIFLE =
+        ITEMS.register("rocket_rifle",
+                () -> new RocketRifleItem(new Item.Properties()));
 
 }
 

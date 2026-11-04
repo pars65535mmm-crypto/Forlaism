@@ -1,12 +1,16 @@
 package com.tyami.forlaism.registry;
 
 import com.tyami.forlaism.Forlaism;
+import com.tyami.forlaism.enchantment.AwakeningEnchantment;
 import com.tyami.forlaism.enchantment.MugenEnchantment;
 import com.tyami.forlaism.enchantment.PercentageReturnEnchantment;
 import com.tyami.forlaism.enchantment.RevengeEnchantment;
 
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraftforge.registries.DeferredRegister;
+import com.tyami.forlaism.enchantment.AwakeningEnchantment;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -26,4 +30,10 @@ public class ModEnchantments {
     public static final RegistryObject<Enchantment> MUGEN =
             ENCHANTMENTS.register("mugen",
                     MugenEnchantment::new);
+
+public static final RegistryObject<Enchantment> AWAKENING =
+        ENCHANTMENTS.register(
+                "awakening",
+                AwakeningEnchantment::new
+        );
 }

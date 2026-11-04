@@ -359,5 +359,9 @@
   "item.forlaism.grimoire": "グリモワール",
   "item.forlaism.blood_moon": "ブラッドムーン",
   "item.forlaism.chicken_cannon": "チキンキャノン",
-  "item.forlaism.compressed_dirt": "500倍圧縮土"
+  "item.forlaism.compressed_dirt": "500倍圧縮土",
+  "item.forlaism.basic_parts": "基本部品",
+  "item.forlaism.rocket_shotgun": "ロケットショットガンクロスボウ",
+  "item.forlaism.rocket_rifle": "kot117 - 花火ライフルクロスボウ",
+  "enchantment.forlaism.awakening": "醒変"
 }

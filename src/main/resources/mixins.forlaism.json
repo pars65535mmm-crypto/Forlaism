@@ -39,10 +39,14 @@
     "LivingEntityDropLootClockMixin",
     "ServerLevelTimeFreezeMixin",
     "LevelTimeFreezeMixin",
+    "TrialHaloLivingEntityMixin",
+    "TrialHaloServerLevelMixin",
+    "TrialHaloEntityManagerMixin",
     "EntityTimeFreezeMixin",
     "ServerLevelTickControlMixin",
     "MobBloodMoonAIMixin",
-    "LivingEntityBloodMoonHealMixin"
+    "LivingEntityBloodMoonHealMixin",
+    "TrialHaloEntityMixin"
   ],
   "client": [
     "MinecraftMixin",
@@ -55,6 +59,7 @@
     "gmb.ClientLevelGMBEraseMixin",
     "client.FistHandRenderMixin",
     "client.PauseScreenMixin",
+    "client.TrialHaloRenderMixin",
     "client.CreateWorldScreenNightmareMixin",
     "gmb.EntityRenderDispatcherGMBEraseMixin"
   ],

@@ -238,6 +238,8 @@ public class CreativeTabs {
                                 output.accept(Items.SAKURAGINIUM_CHESTPLATE.get());
                                 output.accept(Items.SAKURAGINIUM_LEGGINGS.get());
                                 output.accept(Items.SAKURAGINIUM_BOOTS.get());
+                                output.accept(Items.ROCKET_SHOTGUN.get());
+                                output.accept(Items.ROCKET_RIFLE.get());
         
 
                                 // ===== 矢 =====
@@ -250,6 +252,7 @@ public class CreativeTabs {
                                 output.accept(Items.LIGHT_ALUMINUM_PLATE.get());
                                 output.accept(Items.METAL_SCRAP.get());
                                 output.accept(Items.MECHANICAL_DETERMINATION.get());
+                                output.accept(Items.BASIC_PARTS.get());
                                 
                                 
                                 
@@ -265,6 +268,7 @@ public class CreativeTabs {
                                 output.accept(Items.INFINITY.get());
                                 output.accept(Items.MADOROMI.get());
                                 output.accept(Items.IMAGINATION.get());
+                                output.accept(Items.TRIAL_HALO.get());
 
                         
                                

@@ -1,0 +1,25 @@
+{
+  "parent": "forlaism:root",
+  "display": {
+    "icon": {
+      "item": "forlaism:rocket_shotgun"
+    },
+    "title": "打ち上げ花火、横から見るか、乱射するか",
+    "description": "ロケットショットガンを手に入れる。",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "get_rocket_shotgun": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "forlaism:rocket_shotgun"
+          }
+        ]
+      }
+    }
+  }
+}

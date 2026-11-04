@@ -2,6 +2,7 @@ package com.tyami.forlaism.mixin;
 
 import com.tyami.forlaism.event.OnsenEffectHandler;
 import com.tyami.forlaism.world.EntityFreezeManager;
+import com.tyami.forlaism.annihilation.TrialHaloState;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(Mob.class)
+@Mixin(value = Mob.class, priority = 30000)
 public abstract class MobMixin {
 
     /**
@@ -31,6 +32,13 @@ public abstract class MobMixin {
 
         Mob self =
                 (Mob) (Object) this;
+
+        // 消去対象が自分自身を攻撃する経路を最優先で遮断する。
+        if (target == self || TrialHaloState.isTarget(self)
+                || (target != null && TrialHaloState.isTarget(target))) {
+            cir.setReturnValue(false);
+            return;
+        }
 
         /*
          * 攻撃する側が温泉に入っている
@@ -80,4 +88,15 @@ public abstract class MobMixin {
             cir.setReturnValue(false);
         }
     }
+
+    @Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
+    private void forlaism$trialHaloBlockTarget(LivingEntity target,
+                                                 org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        Mob self = (Mob) (Object) this;
+        if (target == self || TrialHaloState.isTarget(self)
+                || (target != null && TrialHaloState.isTarget(target))) {
+            ci.cancel();
+        }
+    }
+
 }

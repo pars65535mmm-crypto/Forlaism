@@ -1,0 +1,25 @@
+{
+  "parent": "forlaism:rocket_shotgun",
+  "display": {
+    "icon": {
+      "item": "forlaism:rocket_rifle"
+    },
+    "title": "至急救急兵を要請する！",
+    "description": "え?救急兵はいらない?じゃあなんで呼んだんですか..?",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "get_rocket_rifle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "forlaism:rocket_rifle"
+          }
+        ]
+      }
+    }
+  }
+}
