@@ -27,7 +27,7 @@ public class IceCrystalItem extends Item implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("氷結結晶")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.0F, 0.15F, 0.40F)
                 .gradient(0xFFFFFFFF, 0xFF88DDFF, 0xFFFFFFFF)
                 .gradientSpeed(0.6F)

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "forlaism:photon_circuit" },
+    { "item": "minecraft:golden_chestplate" },
+    { "item": "minecraft:water_bucket" },
+    { "item": "minecraft:lava_bucket" },
+    { "item": "forlaism:photon_tiny_crystal" }
+  ],
+  "result": {
+    "item": "forlaism:photon_flight_device",
+    "count": 1
+  }
+}

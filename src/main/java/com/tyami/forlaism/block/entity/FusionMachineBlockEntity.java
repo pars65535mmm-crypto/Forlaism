@@ -41,7 +41,7 @@ public class FusionMachineBlockEntity extends BlockEntity implements MenuProvide
     public static final int MAX_PROGRESS = 50; // 50 ticks = 2.5秒で1回処理
     public static final int FO_PER_OPERATION = 100; // 100 mB
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(1) {
+    private final ItemStackHandler itemHandler = new ItemStackHandler(4) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
@@ -49,7 +49,8 @@ public class FusionMachineBlockEntity extends BlockEntity implements MenuProvide
 
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return stack.is(Items.FORLAISM_POLYCRYSTAL.get());
+            if (slot == 0) return stack.is(Items.FORLAISM_POLYCRYSTAL.get());
+            return BaseIndustrialBlockEntity.isUpgradeItem(stack);
         }
     };
 
@@ -81,7 +82,7 @@ public class FusionMachineBlockEntity extends BlockEntity implements MenuProvide
             public int get(int index) {
                 return switch (index) {
                     case 0 -> FusionMachineBlockEntity.this.progress;
-                    case 1 -> MAX_PROGRESS;
+                    case 1 -> FusionMachineBlockEntity.this.getEffectiveMaxProgress();
                     case 2 -> FusionMachineBlockEntity.this.energyStorage.getEnergyStored();
                     case 3 -> FusionMachineBlockEntity.this.energyStorage.getMaxEnergyStored();
                     case 4 -> FusionMachineBlockEntity.this.fluidTank.getFluidAmount();
@@ -160,6 +161,11 @@ public class FusionMachineBlockEntity extends BlockEntity implements MenuProvide
     public void load(CompoundTag tag) {
         super.load(tag);
         itemHandler.deserializeNBT(tag.getCompound("inventory"));
+        if (itemHandler.getSlots() < 4) {
+            ItemStack s0 = itemHandler.getSlots() > 0 ? itemHandler.getStackInSlot(0).copy() : ItemStack.EMPTY;
+            itemHandler.setSize(4);
+            itemHandler.setStackInSlot(0, s0);
+        }
         energyStorage.setEnergy(tag.getInt("energy"));
         progress = tag.getInt("progress");
         fluidTank.readFromNBT(tag);
@@ -175,15 +181,38 @@ public class FusionMachineBlockEntity extends BlockEntity implements MenuProvide
         }
     }
 
+    private int countUpgrade(net.minecraft.world.item.Item item) {
+        int c = 0;
+        for (int i = 1; i <= 3; i++) {
+            ItemStack s = itemHandler.getStackInSlot(i);
+            if (s.is(item)) c += s.getCount();
+        }
+        return c;
+    }
+
+    public int getEffectiveMaxProgress() {
+        int speed = countUpgrade(Items.SPEED_UPGRADE.get());
+        int rank = countUpgrade(Items.RANK_UPGRADE.get());
+        return Math.max(1, (int) Math.ceil(MAX_PROGRESS / (1.0 + 0.5 * speed + 0.35 * rank)));
+    }
+
+    public int getEffectiveEnergyPerTick() {
+        int speed = countUpgrade(Items.SPEED_UPGRADE.get());
+        int eff = countUpgrade(Items.EFFICIENCY_UPGRADE.get());
+        int rank = countUpgrade(Items.RANK_UPGRADE.get());
+        return Math.max(1, (int) Math.ceil(ENERGY_PER_TICK * (1.0 + 0.5 * speed) * Math.max(0.1, 1.0 - 0.15 * eff - 0.10 * rank)));
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, FusionMachineBlockEntity entity) {
         if (level.isClientSide) return;
 
-        if (hasRecipe(entity) && hasEnoughEnergy(entity) && hasSpaceForFluid(entity)) {
-            entity.energyStorage.extractEnergyInternal(ENERGY_PER_TICK, false);
+        int energyPerTick = entity.getEffectiveEnergyPerTick();
+        if (hasRecipe(entity) && entity.energyStorage.getEnergyStored() >= energyPerTick && hasSpaceForFluid(entity)) {
+            entity.energyStorage.extractEnergyInternal(energyPerTick, false);
             entity.progress++;
             setChanged(level, pos, state);
 
-            if (entity.progress >= MAX_PROGRESS) {
+            if (entity.progress >= entity.getEffectiveMaxProgress()) {
                 craftItem(entity);
             }
         } else {
@@ -191,6 +220,30 @@ public class FusionMachineBlockEntity extends BlockEntity implements MenuProvide
                 entity.progress = 0;
                 setChanged(level, pos, state);
             }
+        }
+
+        if (entity.countUpgrade(Items.EJECT_UPGRADE.get()) > 0) {
+            entity.ejectFluid(level, pos);
+        }
+    }
+
+    private void ejectFluid(Level level, BlockPos pos) {
+        if (fluidTank.getFluidAmount() <= 0) return;
+        for (Direction dir : Direction.values()) {
+            BlockEntity target = level.getBlockEntity(pos.relative(dir));
+            if (target == null) continue;
+            var cap = target.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite());
+            if (!cap.isPresent()) continue;
+            IFluidHandler handler = cap.orElse(null);
+            if (handler == null) continue;
+            int maxPush = Math.min(1000, fluidTank.getFluidAmount());
+            FluidStack toPush = new FluidStack(fluidTank.getFluid(), maxPush);
+            int filled = handler.fill(toPush, IFluidHandler.FluidAction.EXECUTE);
+            if (filled > 0) {
+                fluidTank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
+                setChanged();
+            }
+            if (fluidTank.getFluidAmount() <= 0) break;
         }
     }
 

@@ -31,6 +31,9 @@ public abstract class LivingEntityRevengeMixin {
         // クライアント除外
         if (target.level().isClientSide) return;
 
+        // 【point5】遊戯者の剣で保護された敵は干渉不可
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(target)) return;
+
         // リベンジダメージ以外は素通し
         if (!source.is(RevengeDamageSource.REVENGE)) return;
 
@@ -63,6 +66,7 @@ public abstract class LivingEntityRevengeMixin {
     ) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.level().isClientSide) return;
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(self)) return;
 
         if (RevengeTracker.isRecoveryBlocked(self.getUUID())) {
             ci.cancel();
@@ -79,6 +83,7 @@ public abstract class LivingEntityRevengeMixin {
     ) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.level().isClientSide) return;
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(self)) return;
 
         if (!RevengeTracker.isRecoveryBlocked(self.getUUID())) {
             return;

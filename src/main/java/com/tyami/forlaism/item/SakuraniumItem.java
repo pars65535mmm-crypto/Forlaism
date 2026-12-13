@@ -27,7 +27,7 @@ public class SakuraniumItem extends Item implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("サクラニウム")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFFFFB7C5, 0xFFFFFFFF, 0xFFFF69B4, 0xFFFFFFFF)
                 .gradientSpeed(0.7F)

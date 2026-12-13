@@ -72,6 +72,16 @@ public class AltarBlockEntity extends BlockEntity {
     private int cursorCol = 4;
 
     // =========================================================
+    // 7x7 クラフトグリッド（GUI 専用、既存儀式機能とは独立）
+    // =========================================================
+
+    /** 7x7 = 49 スロット。GUI クラフト専用。 */
+    public static final int CRAFT_GRID_SIZE = 7;
+    public static final int CRAFT_GRID_SLOTS = CRAFT_GRID_SIZE * CRAFT_GRID_SIZE; // 49
+
+    private final ItemStack[] craftGrid = new ItemStack[CRAFT_GRID_SLOTS];
+
+    // =========================================================
     // コンストラクタ
     // =========================================================
 
@@ -79,6 +89,9 @@ public class AltarBlockEntity extends BlockEntity {
         super(BlockEntities.RITUAL_ALTAR.get(), pos, state);
         for (int i = 0; i < SLOTS; i++) {
             items[i] = ItemStack.EMPTY;
+        }
+        for (int i = 0; i < CRAFT_GRID_SLOTS; i++) {
+            craftGrid[i] = ItemStack.EMPTY;
         }
     }
 
@@ -156,6 +169,35 @@ public class AltarBlockEntity extends BlockEntity {
         r = (r % GRID + GRID) % GRID;
         c = (c % GRID + GRID) % GRID;
         setCursor(r, c);
+    }
+
+    // =========================================================
+    // 7x7 クラフトグリッド操作
+    // =========================================================
+
+    /** 7x7 グリッドの全スロットを返す（直接参照）。 */
+    public ItemStack[] getCraftGrid() {
+        return craftGrid;
+    }
+
+    public ItemStack getCraftGridItem(int slot) {
+        if (slot < 0 || slot >= CRAFT_GRID_SLOTS) return ItemStack.EMPTY;
+        return craftGrid[slot];
+    }
+
+    public void setCraftGridItem(int slot, ItemStack stack) {
+        if (slot < 0 || slot >= CRAFT_GRID_SLOTS) return;
+        craftGrid[slot] = stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
+        setChanged();
+        sync();
+    }
+
+    public void clearCraftGrid() {
+        for (int i = 0; i < CRAFT_GRID_SLOTS; i++) {
+            craftGrid[i] = ItemStack.EMPTY;
+        }
+        setChanged();
+        sync();
     }
 
     /** カーソルのスロットindex。 */
@@ -515,6 +557,18 @@ public class AltarBlockEntity extends BlockEntity {
             pendingOutput.save(o);
             tag.put("PendingOutput", o);
         }
+
+        // 7x7 クラフトグリッドを保存
+        ListTag craftList = new ListTag();
+        for (int i = 0; i < CRAFT_GRID_SLOTS; i++) {
+            if (!craftGrid[i].isEmpty()) {
+                CompoundTag t = new CompoundTag();
+                t.putInt("CraftSlot", i);
+                craftGrid[i].save(t);
+                craftList.add(t);
+            }
+        }
+        tag.put("CraftGrid", craftList);
     }
 
     private void loadClientData(CompoundTag tag) {
@@ -532,6 +586,19 @@ public class AltarBlockEntity extends BlockEntity {
         pendingOutput = tag.contains("PendingOutput")
                 ? ItemStack.of(tag.getCompound("PendingOutput"))
                 : ItemStack.EMPTY;
+
+        // 7x7 クラフトグリッドを読み込み
+        for (int i = 0; i < CRAFT_GRID_SLOTS; i++) craftGrid[i] = ItemStack.EMPTY;
+        if (tag.contains("CraftGrid", Tag.TAG_LIST)) {
+            ListTag craftList = tag.getList("CraftGrid", Tag.TAG_COMPOUND);
+            for (int i = 0; i < craftList.size(); i++) {
+                CompoundTag t = craftList.getCompound(i);
+                int slot = t.getInt("CraftSlot");
+                if (slot >= 0 && slot < CRAFT_GRID_SLOTS) {
+                    craftGrid[slot] = ItemStack.of(t);
+                }
+            }
+        }
     }
 
     // =========================================================
@@ -564,6 +631,16 @@ public class AltarBlockEntity extends BlockEntity {
             Containers.dropItemStack(level,
                     worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                     pendingOutput);
+        }
+
+        // 7x7 クラフトグリッドのアイテムもドロップ
+        for (int i = 0; i < CRAFT_GRID_SLOTS; i++) {
+            if (!craftGrid[i].isEmpty()) {
+                Containers.dropItemStack(level,
+                        worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
+                        craftGrid[i]);
+                craftGrid[i] = ItemStack.EMPTY;
+            }
         }
     }
 

@@ -40,7 +40,7 @@ public class NucleusItem extends ForalisItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("核")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(3.0F, 0.50F, 0.50F)
                 .gradient(0xFF000000, 0xFFFF0000, 0xFF000000, 0xFFFF6600)
                 .gradientSpeed(1.2F)

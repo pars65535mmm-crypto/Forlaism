@@ -54,7 +54,7 @@ public class InfinityItem extends Item
     // 静かに深い青 → 白 → 金 のグラデで威厳を表現。
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("無限")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 // タイプライター: 4tickごとに1文字、初回10tick待つ
                 .typewriter(4, 10)
                 .scrambleResolve(60, "Infinity")
@@ -89,7 +89,7 @@ public class InfinityItem extends Item
 
         // 2行目: 静寂の追記
         if (lineIndex == 2) {
-            return AnimatedText.of("— 果ては、まだ見えぬ。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     // タイプライター（もっとゆっくり）
                     .typewriter(3, 40)
                     // 静かなグラデ（暗 → 明）

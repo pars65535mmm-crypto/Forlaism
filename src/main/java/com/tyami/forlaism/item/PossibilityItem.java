@@ -37,7 +37,7 @@ public class PossibilityItem extends ForalisItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("可能性")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 // たゆたう波
                 .wave(2.5f, 0.10f, 0.50f)
                 // 横揺れも足す
@@ -61,17 +61,17 @@ public class PossibilityItem extends ForalisItem implements IAnimatedTextItem {
     public AnimatedText createAnimatedTooltip(ItemStack stack, int lineIndex) {
         return switch (lineIndex) {
             // 1行目（タイトル扱い）
-            case 0 -> AnimatedText.of("可能性")
+            case 0 -> AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.0")
                     .gradient(0xFFAA00FF, 0xFFFFFFFF, 0xFFAA00FF)
                     .gradientSpeed(0.30f)
                     .glitch(3.0f, 0.25f, 0xFFFF00FF);
 
             // 2行目
-            case 1 -> AnimatedText.of("可能性という名の無限は")
+            case 1 -> AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     .glitch(1.5f, 0.08f, 0xFF8888FF);
 
             // 3行目
-            case 2 -> AnimatedText.of("君から万物を想像させるだろう")
+            case 2 -> AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     .glitch(1.5f, 0.08f, 0xFF8888FF);
 
             // 4行目（空行）

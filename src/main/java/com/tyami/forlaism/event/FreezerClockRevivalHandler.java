@@ -1,7 +1,6 @@
 package com.tyami.forlaism.event;
 
 import com.tyami.forlaism.registry.Items;
-import com.tyami.forlaism.world.WorldTimeFreezeManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -29,11 +28,10 @@ public final class FreezerClockRevivalHandler {
     }
 
     /**
-     * プレイヤーが回る冷凍時計を持っているか、または時間停止中かを判定。
+     * プレイヤーが回る冷凍時計を持っているかを判定。
      */
     public static boolean shouldRevive(Player player) {
         if (player == null) return false;
-        if (WorldTimeFreezeManager.isFrozen()) return true;
 
         for (ItemStack stack : player.getInventory().items) {
             if (!stack.isEmpty() && stack.is(Items.FREEZER_CLOCK.get())) {

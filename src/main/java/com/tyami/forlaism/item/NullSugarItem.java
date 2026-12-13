@@ -27,7 +27,7 @@ public class NullSugarItem extends Item implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("null_sugar")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.0F, 0.25F, 0.40F)
                 .gradient(0xFF000000, 0xFFAAAAAA, 0xFFFFFFFF)
                 .gradientSpeed(0.5F)

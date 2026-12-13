@@ -52,7 +52,7 @@ public class DreamItem extends Item
     // 夢幻っぽく紫〜ピンク〜白でぐるぐる動く。
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("夢幻")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 // ゆらゆら揺れる
                 .wave(Waveform.SINE, 2.0F, 0.40F, 0.50F)
                 .sway(1.5F, 0.55F, 0.30F)
@@ -76,7 +76,7 @@ public class DreamItem extends Item
 
         // 1行目: 指定の文言
         if (lineIndex == 1) {
-            return AnimatedText.of("夢幻と泡沫は対になるもの、ならば「無限」は何と対になるのだろうか")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     // ゆるやかに波打つ
                     .wave(Waveform.SMOOTHSTEP, 1.5F, 0.25F, 0.35F)
                     // 中央から外へ広がるグラデで「拡散する問い」を表現
@@ -92,7 +92,7 @@ public class DreamItem extends Item
 
         // 2行目: 自由枠
         if (lineIndex == 2) {
-            return AnimatedText.of("泡沫は弾け、夢幻は醒めない。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     // 儚く揺れる
                     .wave(Waveform.SINE, 1.8F, 0.30F, 0.45F)
                     .sway(1.2F, 0.40F, 0.25F)

@@ -82,7 +82,7 @@ public class SwrequimetBladeItem extends SwordItem implements IAnimatedTextItem 
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("Re糖分の剣")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFFFFC0CB, 0xFFFFFFFF, 0xFFFF69B4)
                 .gradientSpeed(0.6F)

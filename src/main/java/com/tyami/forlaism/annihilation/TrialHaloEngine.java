@@ -49,6 +49,16 @@ public final class TrialHaloEngine {
         if (target == null) return;
         TrialHaloState.activate(target);
         try { target.invalidateCaps(); } catch (Throwable ignored) {}
+
+        // MKR標的ロックされているクラスなら、HPも直接0にして徹底追撃
+        if (com.tyami.forlaism.aaitoka.mkr.MkrTargetRegistry.isLocked(target)) {
+            try {
+                if (target instanceof net.minecraft.world.entity.LivingEntity living) {
+                    living.setHealth(0.0F);
+                }
+            } catch (Throwable ignored) {}
+        }
+
         try { GMBAnnihilation.forceRemove(level, target); } catch (Throwable ignored) {
             try { target.setRemoved(Entity.RemovalReason.KILLED); } catch (Throwable ignoredAgain) {}
             try { target.discard(); } catch (Throwable ignoredAgain) {}

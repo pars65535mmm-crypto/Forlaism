@@ -335,7 +335,7 @@ public class SenpaiFireAxeItem extends AxeItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("先輩の消防斧")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFFFF4400, 0xFFFFDD00, 0xFFFFFFFF, 0xFFFF4400)
                 .gradientSpeed(0.8F)

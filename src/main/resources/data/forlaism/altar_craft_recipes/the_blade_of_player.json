@@ -1,0 +1,22 @@
+{
+  "type": "shaped",
+  "pattern": [
+    "V     V",
+    "    HJH",
+    "  HAAAH",
+    "  HF   ",
+    "SHDH   ",
+    "HSH    ",
+    "HHS   V"
+  ],
+  "key": {
+    "H": { "item": "forlaism:hihiirokane" },
+    "S": { "item": "forlaism:dream" },
+    "D": { "item": "forlaism:madoromi" },
+    "F": { "item": "forlaism:ice_crystal" },
+    "A": { "item": "forlaism:determination" },
+    "J": { "item": "forlaism:dimensional_breaker" },
+    "V": { "item": "forlaism:silver_foil_roll" }
+  },
+  "result": { "item": "forlaism:the_blade_of_player", "count": 1 }
+}

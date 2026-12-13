@@ -50,7 +50,7 @@ public class MadoromiItem extends Item
     // 静かに、ゆっくりタイプライターで「微睡」が現れる。
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("微睡")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .dropIn(2.0F, 20.0F, 1.5F)
                 .sparkle(0xFFFFFFFF, 2.0F, 0.8F)
                 // 深い眠りの藍 → 微睡の紫 → 月光 → 白
@@ -72,7 +72,7 @@ public class MadoromiItem extends Item
 
         // 1行目: 指定の文言
         if (lineIndex == 1) {
-            return AnimatedText.of("静かに、安らかに、安心して、心行くまま、お眠りください。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     .sparkle(0xFFFFFFFF, 2.0F, 0.8F)
                     // 外から中央へ、微睡の紫 → 月光（内側に引き込むイメージ）
                     .gradient(GradientDirection.OUTSIDE_IN, COLOR_DROWSY, COLOR_MOON, COLOR_CRADLE)
@@ -89,7 +89,7 @@ public class MadoromiItem extends Item
 
         // 2行目: 静寂の追記
         if (lineIndex == 2) {
-            return AnimatedText.of("— 旅路は、どこまでも。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     .sparkle(0xFFFFFFFF, 2.0F, 0.8F)
                     // 静かなグラデ
                     .gradient(COLOR_SLEEP_DEEP, COLOR_MOON)

@@ -48,10 +48,12 @@ public class PhotonMachineBlockEntity extends BlockEntity implements MenuProvide
     private long mirroredGasAmount;
     private int progress;
     private final CustomEnergyStorage energyStorage;
-    private final ItemStackHandler inventory = new ItemStackHandler(1) {
+    private final ItemStackHandler inventory = new ItemStackHandler(4) {
         @Override protected void onContentsChanged(int slot) { setChanged(); }
-        @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) { return isValidInput(stack); }
-        @Override public int getSlotLimit(int slot) { return kind == Kind.BLASTER || kind == Kind.CONDENSER ? 1 : 64; }
+        @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) { return slot == 0 ? isValidInput(stack) : BaseIndustrialBlockEntity.isUpgradeItem(stack); }
+        @Override public int getSlotLimit(int slot) { return slot == 0 ? (kind == Kind.BLASTER || kind == Kind.CONDENSER ? 1 : 64) : (stackLimitForUpgrade(stackPlaceholder(slot))); }
+        private int stackLimitForUpgrade(int slot) { return 8; }
+        private int stackPlaceholder(int slot) { return slot; }
     };
     private LazyOptional<IItemHandler> itemCap = LazyOptional.empty();
     private LazyOptional<IEnergyStorage> energyCap = LazyOptional.empty();
@@ -96,7 +98,25 @@ public class PhotonMachineBlockEntity extends BlockEntity implements MenuProvide
     public long getPhotonCapacity() { return switch (kind) { case COLLECTOR -> 3_000L; case DECAY -> 10_000_000_000_000L; case BLASTER -> 2_500_000_000L; case CONDENSER -> 999_000_000_000_000L; }; }
     private long gasCapacity() { return Math.max(1L, (getPhotonCapacity() + MICRO_PER_MEPH - 1L) / MICRO_PER_MEPH); }
     private int getEnergyCapacity() { return switch (kind) { case COLLECTOR -> 200_000; case DECAY -> 3_000_000; case BLASTER -> 560_000; case CONDENSER -> 5_000_000; }; }
-    public int getMaxProgress() { if (kind == Kind.DECAY) return Math.max(1, (int)Math.ceil(value(inventory.getStackInSlot(0)) * 6.02 / 1000.0)); return switch (kind) { case BLASTER -> 10; case CONDENSER -> 50; default -> 1; }; }
+    public int getMaxProgress() {
+        int base = switch (kind) {
+            case DECAY -> Math.max(1, (int)Math.ceil(value(inventory.getStackInSlot(0)) * 6.02 / 1000.0));
+            case BLASTER -> 10;
+            case CONDENSER -> 50;
+            default -> 1;
+        };
+        int speed = countUpgrade(Items.SPEED_UPGRADE.get());
+        int rank = countUpgrade(Items.RANK_UPGRADE.get());
+        return Math.max(1, (int) Math.ceil(base / (1.0 + 0.5 * speed + 0.35 * rank)));
+    }
+    private int countUpgrade(Item item) {
+        int c = 0;
+        for (int i = 1; i <= 3; i++) {
+            ItemStack s = inventory.getStackInSlot(i);
+            if (s.is(item)) c += s.getCount();
+        }
+        return c;
+    }
     private boolean isValidInput(ItemStack stack) {
         return switch (kind) {
             case COLLECTOR -> false;
@@ -116,8 +136,12 @@ public class PhotonMachineBlockEntity extends BlockEntity implements MenuProvide
         be.acceptTransportedPhotons();
         if (be.kind == Kind.COLLECTOR) {
             int light = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos.above());
-            int cost = light * 10;
-            if (light > 0 && be.energyStorage.getEnergyStored() >= cost && be.photons < be.getPhotonCapacity()) { be.energyStorage.extractEnergyInternal(cost, false); be.photons = Math.min(be.getPhotonCapacity(), be.photons + light); }
+            int rank = be.countUpgrade(Items.RANK_UPGRADE.get());
+            int speed = be.countUpgrade(Items.SPEED_UPGRADE.get());
+            int eff = be.countUpgrade(Items.EFFICIENCY_UPGRADE.get());
+            long gain = Math.round(light * (1.0 + 0.25 * speed + 0.5 * rank));
+            int cost = Math.max(1, (int) Math.ceil(light * 10 * (1.0 + 0.25 * speed) * Math.max(0.1, 1.0 - 0.15 * eff - 0.10 * rank)));
+            if (light > 0 && be.energyStorage.getEnergyStored() >= cost && be.photons < be.getPhotonCapacity()) { be.energyStorage.extractEnergyInternal(cost, false); be.photons = Math.min(be.getPhotonCapacity(), be.photons + gain); }
             ItemStack output = be.inventory.getStackInSlot(0);
             if (be.photons >= 3_000L && (output.isEmpty() || output.is(Items.PHOTON_TINY_CRYSTAL.get())) && output.getCount() < 64) {
                 int amount = (int)Math.min(be.photons / 3_000L, 64L - output.getCount());
@@ -125,6 +149,7 @@ public class PhotonMachineBlockEntity extends BlockEntity implements MenuProvide
                 if (output.isEmpty()) be.inventory.setStackInSlot(0, new ItemStack(Items.PHOTON_TINY_CRYSTAL.get(), amount));
                 else output.grow(amount);
             }
+            if (be.countUpgrade(Items.EJECT_UPGRADE.get()) > 0) be.ejectSlot0();
             be.syncGas(); be.setChanged(); return;
         }
         ItemStack in = be.inventory.getStackInSlot(0); if (in.isEmpty()) { be.progress = 0; be.syncGas(); return; }
@@ -136,7 +161,11 @@ public class PhotonMachineBlockEntity extends BlockEntity implements MenuProvide
             be.syncGas(); return;
         }
         long required = switch (be.kind) { case DECAY -> 0; case BLASTER -> be.blasterCost(in); case CONDENSER -> be.condenserCost(in); default -> 0; };
-        int energy = switch (be.kind) { case DECAY -> (int)Math.min(Integer.MAX_VALUE, Math.max(1, Math.ceil(value(in) * 2.02 / 1000.0))); case BLASTER -> 10_000; case CONDENSER -> 50_000; default -> 0; };
+        int baseEnergy = switch (be.kind) { case DECAY -> (int)Math.min(Integer.MAX_VALUE, Math.max(1, Math.ceil(value(in) * 2.02 / 1000.0))); case BLASTER -> 10_000; case CONDENSER -> 50_000; default -> 0; };
+        int speed = be.countUpgrade(Items.SPEED_UPGRADE.get());
+        int eff = be.countUpgrade(Items.EFFICIENCY_UPGRADE.get());
+        int rank = be.countUpgrade(Items.RANK_UPGRADE.get());
+        int energy = Math.max(1, (int) Math.ceil(baseEnergy * (1.0 + 0.5 * speed) * Math.max(0.1, 1.0 - 0.15 * eff - 0.10 * rank)));
         if ((be.progress == 0 && required > be.photons) || be.energyStorage.getEnergyStored() < energy) { be.syncGas(); return; }
         // Photon is the recipe input, not a per-tick drain. Reserve the complete
         // amount when processing starts so a 10-tick recipe cannot consume only
@@ -189,7 +218,26 @@ public class PhotonMachineBlockEntity extends BlockEntity implements MenuProvide
         if (in.is(Items.PHOTON_MAXIMAL_HIGH_PURITY_CRYSTAL.get())) return 999_000_000_000_000L; // 999 MEph
         return 0L;
     }
-    private void finish(ItemStack in) { if (kind == Kind.DECAY) { long gain = Math.min(1_000_000L, value(in) / 100); photons = Math.min(getPhotonCapacity(), photons + value(in) + gain); inventory.extractItem(0, 1, false); } else if (kind == Kind.CONDENSER) { long next = value(in) + condenserCost(in); inventory.setStackInSlot(0, new ItemStack(crystal(next))); } else if (kind == Kind.BLASTER) { inventory.setStackInSlot(0, new ItemStack(nextCircuit(in))); } }
+    private void finish(ItemStack in) { if (kind == Kind.DECAY) { long gain = Math.min(1_000_000L, value(in) / 100); photons = Math.min(getPhotonCapacity(), photons + value(in) + gain); inventory.extractItem(0, 1, false); } else if (kind == Kind.CONDENSER) { long next = value(in) + condenserCost(in); inventory.setStackInSlot(0, new ItemStack(crystal(next))); if (countUpgrade(Items.EJECT_UPGRADE.get()) > 0) ejectSlot0(); } else if (kind == Kind.BLASTER) { inventory.setStackInSlot(0, new ItemStack(nextCircuit(in))); if (countUpgrade(Items.EJECT_UPGRADE.get()) > 0) ejectSlot0(); } }
+    private void ejectSlot0() {
+        if (level == null || level.isClientSide) return;
+        ItemStack stack = inventory.getStackInSlot(0);
+        if (stack.isEmpty()) return;
+        for (Direction dir : Direction.values()) {
+            var targetBe = level.getBlockEntity(worldPosition.relative(dir));
+            if (targetBe == null) continue;
+            var cap = targetBe.getCapability(ForgeCapabilities.ITEM_HANDLER, dir.getOpposite());
+            if (!cap.isPresent()) continue;
+            IItemHandler handler = cap.orElse(null);
+            if (handler == null) continue;
+            ItemStack rem = stack.copy();
+            for (int s = 0; s < handler.getSlots() && !rem.isEmpty(); s++) {
+                rem = handler.insertItem(s, rem, false);
+            }
+            inventory.setStackInSlot(0, rem);
+            if (rem.isEmpty()) break;
+        }
+    }
     private Item nextCircuit(ItemStack s) { if (s.is(Items.GENERAL_CIRCUIT.get())) return Items.GENERAL_PHOTON_CIRCUIT.get(); if (s.is(Items.GENERAL_PHOTON_CIRCUIT.get())) return Items.PHOTON_CIRCUIT.get(); if (s.is(Items.PHOTON_CIRCUIT.get())) return Items.ADVANCED_PHOTON_CIRCUIT.get(); if (s.is(Items.ADVANCED_PHOTON_CIRCUIT.get())) return Items.REFINED_PHOTON_CIRCUIT.get(); if (s.is(Items.REFINED_PHOTON_CIRCUIT.get())) return Items.HIGH_DENSITY_PHOTON_CIRCUIT.get(); return Items.HEAVY_PHOTON_CIRCUIT.get(); }
     @Override public Component getDisplayName() { return Component.translatable(switch (kind) { case COLLECTOR -> "block.forlaism.photon_collector"; case DECAY -> "block.forlaism.photon_decay_chamber"; case BLASTER -> "block.forlaism.photon_blaster_infuser"; case CONDENSER -> "block.forlaism.photon_condenser"; }); }
     @Nullable @Override public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) { return new com.tyami.forlaism.screen.PhotonMachineMenu(id, inv, this, data); }
@@ -203,6 +251,6 @@ public class PhotonMachineBlockEntity extends BlockEntity implements MenuProvide
     @Nullable @Override public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
     @Override public void invalidateCaps() { super.invalidateCaps(); itemCap.invalidate(); energyCap.invalidate(); gasCap.invalidate(); }
     @Override protected void saveAdditional(CompoundTag tag) { super.saveAdditional(tag); tag.put("inventory", inventory.serializeNBT()); tag.putLong("photons", photons); tag.putInt("energy", energyStorage.getEnergyStored()); tag.putInt("progress", progress); tag.put("gas", gasTank.serializeNBT()); }
-    @Override public void load(CompoundTag tag) { super.load(tag); inventory.deserializeNBT(tag.getCompound("inventory")); photons = tag.getLong("photons"); energyStorage.setEnergy(tag.getInt("energy")); progress = tag.getInt("progress"); if (tag.contains("gas")) gasTank.deserializeNBT(tag.getCompound("gas")); mirroredGasAmount = gasTank.getStored(); if (!tag.contains("photons")) photons = mirroredGasAmount * MICRO_PER_MEPH; syncGas(); }
-    public void dropContents() { SimpleContainer c = new SimpleContainer(1); c.setItem(0, inventory.getStackInSlot(0)); Containers.dropContents(level, worldPosition, c); }
+    @Override public void load(CompoundTag tag) { super.load(tag); inventory.deserializeNBT(tag.getCompound("inventory")); if (inventory.getSlots() < 4) { ItemStack s0 = inventory.getSlots() > 0 ? inventory.getStackInSlot(0).copy() : ItemStack.EMPTY; inventory.setSize(4); inventory.setStackInSlot(0, s0); } photons = tag.getLong("photons"); energyStorage.setEnergy(tag.getInt("energy")); progress = tag.getInt("progress"); if (tag.contains("gas")) gasTank.deserializeNBT(tag.getCompound("gas")); mirroredGasAmount = gasTank.getStored(); if (!tag.contains("photons")) photons = mirroredGasAmount * MICRO_PER_MEPH; syncGas(); }
+    public void dropContents() { SimpleContainer c = new SimpleContainer(inventory.getSlots()); for (int i = 0; i < inventory.getSlots(); i++) c.setItem(i, inventory.getStackInSlot(i)); Containers.dropContents(level, worldPosition, c); }
 }

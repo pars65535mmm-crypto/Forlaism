@@ -15,6 +15,7 @@ import com.tyami.forlaism.item.GarbageMetalTier;
 import com.tyami.forlaism.item.RocketRifleItem;
 import com.tyami.forlaism.item.HaloOfTheAdventItem;
 import com.tyami.forlaism.item.HaloOfTheFirmamentItem;
+import com.tyami.forlaism.item.RitualRecipeBookItem;
 import com.tyami.forlaism.item.HaniwainiumArmorMaterial;
 import com.tyami.forlaism.item.HaniwainiumTier;
 import com.tyami.forlaism.item.KyogenkakuItem;
@@ -27,6 +28,14 @@ import com.tyami.forlaism.item.SovereignScepterSwordItem;
 import com.tyami.forlaism.item.StarOreBookItem;
 import com.tyami.forlaism.item.TokinoStaffTier3Item;
 import com.tyami.forlaism.item.RocketShotgunItem;
+import com.tyami.forlaism.item.IndustrialAlloyProfile;
+import com.tyami.forlaism.item.IndustrialAlloySwordItem;
+import com.tyami.forlaism.item.IndustrialAlloyArmorItem;
+import com.tyami.forlaism.item.IndustrialAlloyPickaxeItem;
+import com.tyami.forlaism.item.IndustrialAlloyAxeItem;
+import com.tyami.forlaism.item.IndustrialAlloyShovelItem;
+import com.tyami.forlaism.item.IndustrialAlloyHoeItem;
+import net.minecraft.world.effect.MobEffects;
 
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
@@ -163,7 +172,7 @@ public class Items {
     public static final RegistryObject<Item> FORLAISM_IRON_ALLOY =
             ITEMS.register("forlaism_iron_alloy",
                     () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> FORLAISM_IRON_ALLOY_ROD =
+public static final RegistryObject<Item> FORLAISM_IRON_ALLOY_ROD =
             ITEMS.register("forlaism_iron_alloy_rod",
                     () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> FORLAISM_CONCENTRATED_IRON_ALLOY =
@@ -193,7 +202,10 @@ public static final RegistryObject<Item> FORLAISM_STAR_CORE =
             ITEMS.register("tokino_staff_tier2",
                     () -> new com.tyami.forlaism.item.TokinoStaffTier2Item(new Item.Properties().stacksTo(1)));
 
-    public static final RegistryObject<Item> FORLAISM_ALLOY_MACHINE = ITEMS.register("forlaism_alloy_machine", () -> new net.minecraft.world.item.BlockItem(Blocks.FORLAISM_ALLOY_MACHINE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BASIC_GENERATOR =
+        ITEMS.register("basic_generator", () -> new net.minecraft.world.item.BlockItem(Blocks.BASIC_GENERATOR.get(), new Item.Properties()));
+
+public static final RegistryObject<Item> FORLAISM_ALLOY_MACHINE = ITEMS.register("forlaism_alloy_machine", () -> new net.minecraft.world.item.BlockItem(Blocks.FORLAISM_ALLOY_MACHINE.get(), new Item.Properties()));
     public static final RegistryObject<Item> FORLAISM_CONCENTRATOR = ITEMS.register("forlaism_concentrator", () -> new net.minecraft.world.item.BlockItem(Blocks.FORLAISM_CONCENTRATOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> FORLAISM_REACTOR = ITEMS.register("forlaism_reactor", () -> new net.minecraft.world.item.BlockItem(Blocks.FORLAISM_REACTOR.get(), new Item.Properties()));
 
@@ -212,6 +224,76 @@ public static final RegistryObject<Item> FORLAISM_STAR_CORE =
     public static final RegistryObject<Item> PHOTON_HIGH_PURITY_CRYSTAL = ITEMS.register("photon_high_purity_crystal", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> PHOTON_MAXIMAL_HIGH_PURITY_CRYSTAL = ITEMS.register("photon_maximal_high_purity_crystal", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> PHOTON_CRITICAL_CRYSTAL = ITEMS.register("photon_critical_crystal", () -> new Item(new Item.Properties()));
+    // 5系統の工業合金。各系統は専用テクスチャの装備・ツールを持つ。
+    public static final RegistryObject<Item> PRISM_ALLOY_INGOT = ITEMS.register("prism_alloy_ingot", () -> new Item(new Item.Properties().fireResistant()));
+    public static final RegistryObject<Item> AURORA_ALLOY_INGOT = ITEMS.register("aurora_alloy_ingot", () -> new Item(new Item.Properties().fireResistant()));
+    public static final RegistryObject<Item> EMBER_ALLOY_INGOT = ITEMS.register("ember_alloy_ingot", () -> new Item(new Item.Properties().fireResistant()));
+    public static final RegistryObject<Item> VOID_ALLOY_INGOT = ITEMS.register("void_alloy_ingot", () -> new Item(new Item.Properties().fireResistant()));
+    public static final RegistryObject<Item> STELLAR_ALLOY_INGOT = ITEMS.register("stellar_alloy_ingot", () -> new Item(new Item.Properties().fireResistant()));
+
+    private static final IndustrialAlloyProfile PRISM = new IndustrialAlloyProfile("prism_alloy", () -> PRISM_ALLOY_INGOT.get(), 1800, 7.0F, 3, 15, MobEffects.GLOWING, 0, MobEffects.NIGHT_VISION, 0, IndustrialAlloyProfile.Ability.PRISM_BREAK, 4, 7.0F, 2.0F, new int[]{4, 7, 6, 3}, 1.0F, 0.0F);
+    private static final IndustrialAlloyProfile AURORA = new IndustrialAlloyProfile("aurora_alloy", () -> AURORA_ALLOY_INGOT.get(), 3000, 12.0F, 4, 28, MobEffects.MOVEMENT_SLOWDOWN, 0, MobEffects.MOVEMENT_SPEED, 0, IndustrialAlloyProfile.Ability.AURORA_DASH, 5, 6.0F, 2.5F, new int[]{4, 8, 7, 3}, 2.0F, 0.05F);
+    private static final IndustrialAlloyProfile EMBER = new IndustrialAlloyProfile("ember_alloy", () -> EMBER_ALLOY_INGOT.get(), 2400, 6.5F, 3, 12, MobEffects.WEAKNESS, 0, MobEffects.FIRE_RESISTANCE, 0, IndustrialAlloyProfile.Ability.EMBER_FELL, 7, 10.0F, 2.0F, new int[]{5, 9, 8, 4}, 2.0F, 0.1F);
+    private static final IndustrialAlloyProfile VOID = new IndustrialAlloyProfile("void_alloy", () -> VOID_ALLOY_INGOT.get(), 9000, 5.0F, 4, 35, MobEffects.DARKNESS, 0, MobEffects.DAMAGE_RESISTANCE, 0, IndustrialAlloyProfile.Ability.VOID_TILL, 4, 5.0F, 3.0F, new int[]{5, 10, 9, 5}, 3.5F, 0.2F);
+    private static final IndustrialAlloyProfile STELLAR = new IndustrialAlloyProfile("stellar_alloy", () -> STELLAR_ALLOY_INGOT.get(), 1400, 16.0F, 4, 40, MobEffects.LEVITATION, 0, MobEffects.REGENERATION, 0, IndustrialAlloyProfile.Ability.STELLAR_PHASE, 9, 8.0F, 4.0F, new int[]{3, 6, 5, 3}, 1.5F, 0.0F);
+
+    private static Item.Properties alloyProperties() { return new Item.Properties().fireResistant(); }
+    private static RegistryObject<Item> alloySword(String id, IndustrialAlloyProfile p) { return ITEMS.register(id, () -> new IndustrialAlloySwordItem(p, alloyProperties())); }
+    private static RegistryObject<Item> alloyPickaxe(String id, IndustrialAlloyProfile p) { return ITEMS.register(id, () -> new IndustrialAlloyPickaxeItem(p, alloyProperties())); }
+    private static RegistryObject<Item> alloyAxe(String id, IndustrialAlloyProfile p) { return ITEMS.register(id, () -> new IndustrialAlloyAxeItem(p, alloyProperties())); }
+    private static RegistryObject<Item> alloyShovel(String id, IndustrialAlloyProfile p) { return ITEMS.register(id, () -> new IndustrialAlloyShovelItem(p, alloyProperties())); }
+    private static RegistryObject<Item> alloyHoe(String id, IndustrialAlloyProfile p) { return ITEMS.register(id, () -> new IndustrialAlloyHoeItem(p, alloyProperties())); }
+    private static RegistryObject<Item> alloyArmor(String id, IndustrialAlloyProfile p, ArmorItem.Type type) { return ITEMS.register(id, () -> new IndustrialAlloyArmorItem(p, type, alloyProperties())); }
+
+    public static final RegistryObject<Item> PRISM_ALLOY_SWORD = alloySword("prism_alloy_sword", PRISM);
+    public static final RegistryObject<Item> PRISM_ALLOY_PICKAXE = alloyPickaxe("prism_alloy_pickaxe", PRISM);
+    public static final RegistryObject<Item> PRISM_ALLOY_AXE = alloyAxe("prism_alloy_axe", PRISM);
+    public static final RegistryObject<Item> PRISM_ALLOY_SHOVEL = alloyShovel("prism_alloy_shovel", PRISM);
+    public static final RegistryObject<Item> PRISM_ALLOY_HOE = alloyHoe("prism_alloy_hoe", PRISM);
+    public static final RegistryObject<Item> PRISM_ALLOY_HELMET = alloyArmor("prism_alloy_helmet", PRISM, ArmorItem.Type.HELMET);
+    public static final RegistryObject<Item> PRISM_ALLOY_CHESTPLATE = alloyArmor("prism_alloy_chestplate", PRISM, ArmorItem.Type.CHESTPLATE);
+    public static final RegistryObject<Item> PRISM_ALLOY_LEGGINGS = alloyArmor("prism_alloy_leggings", PRISM, ArmorItem.Type.LEGGINGS);
+    public static final RegistryObject<Item> PRISM_ALLOY_BOOTS = alloyArmor("prism_alloy_boots", PRISM, ArmorItem.Type.BOOTS);
+
+    public static final RegistryObject<Item> AURORA_ALLOY_SWORD = alloySword("aurora_alloy_sword", AURORA);
+    public static final RegistryObject<Item> AURORA_ALLOY_PICKAXE = alloyPickaxe("aurora_alloy_pickaxe", AURORA);
+    public static final RegistryObject<Item> AURORA_ALLOY_AXE = alloyAxe("aurora_alloy_axe", AURORA);
+    public static final RegistryObject<Item> AURORA_ALLOY_SHOVEL = alloyShovel("aurora_alloy_shovel", AURORA);
+    public static final RegistryObject<Item> AURORA_ALLOY_HOE = alloyHoe("aurora_alloy_hoe", AURORA);
+    public static final RegistryObject<Item> AURORA_ALLOY_HELMET = alloyArmor("aurora_alloy_helmet", AURORA, ArmorItem.Type.HELMET);
+    public static final RegistryObject<Item> AURORA_ALLOY_CHESTPLATE = alloyArmor("aurora_alloy_chestplate", AURORA, ArmorItem.Type.CHESTPLATE);
+    public static final RegistryObject<Item> AURORA_ALLOY_LEGGINGS = alloyArmor("aurora_alloy_leggings", AURORA, ArmorItem.Type.LEGGINGS);
+    public static final RegistryObject<Item> AURORA_ALLOY_BOOTS = alloyArmor("aurora_alloy_boots", AURORA, ArmorItem.Type.BOOTS);
+
+    public static final RegistryObject<Item> EMBER_ALLOY_SWORD = alloySword("ember_alloy_sword", EMBER);
+    public static final RegistryObject<Item> EMBER_ALLOY_PICKAXE = alloyPickaxe("ember_alloy_pickaxe", EMBER);
+    public static final RegistryObject<Item> EMBER_ALLOY_AXE = alloyAxe("ember_alloy_axe", EMBER);
+    public static final RegistryObject<Item> EMBER_ALLOY_SHOVEL = alloyShovel("ember_alloy_shovel", EMBER);
+    public static final RegistryObject<Item> EMBER_ALLOY_HOE = alloyHoe("ember_alloy_hoe", EMBER);
+    public static final RegistryObject<Item> EMBER_ALLOY_HELMET = alloyArmor("ember_alloy_helmet", EMBER, ArmorItem.Type.HELMET);
+    public static final RegistryObject<Item> EMBER_ALLOY_CHESTPLATE = alloyArmor("ember_alloy_chestplate", EMBER, ArmorItem.Type.CHESTPLATE);
+    public static final RegistryObject<Item> EMBER_ALLOY_LEGGINGS = alloyArmor("ember_alloy_leggings", EMBER, ArmorItem.Type.LEGGINGS);
+    public static final RegistryObject<Item> EMBER_ALLOY_BOOTS = alloyArmor("ember_alloy_boots", EMBER, ArmorItem.Type.BOOTS);
+
+    public static final RegistryObject<Item> VOID_ALLOY_SWORD = alloySword("void_alloy_sword", VOID);
+    public static final RegistryObject<Item> VOID_ALLOY_PICKAXE = alloyPickaxe("void_alloy_pickaxe", VOID);
+    public static final RegistryObject<Item> VOID_ALLOY_AXE = alloyAxe("void_alloy_axe", VOID);
+    public static final RegistryObject<Item> VOID_ALLOY_SHOVEL = alloyShovel("void_alloy_shovel", VOID);
+    public static final RegistryObject<Item> VOID_ALLOY_HOE = alloyHoe("void_alloy_hoe", VOID);
+    public static final RegistryObject<Item> VOID_ALLOY_HELMET = alloyArmor("void_alloy_helmet", VOID, ArmorItem.Type.HELMET);
+    public static final RegistryObject<Item> VOID_ALLOY_CHESTPLATE = alloyArmor("void_alloy_chestplate", VOID, ArmorItem.Type.CHESTPLATE);
+    public static final RegistryObject<Item> VOID_ALLOY_LEGGINGS = alloyArmor("void_alloy_leggings", VOID, ArmorItem.Type.LEGGINGS);
+    public static final RegistryObject<Item> VOID_ALLOY_BOOTS = alloyArmor("void_alloy_boots", VOID, ArmorItem.Type.BOOTS);
+
+    public static final RegistryObject<Item> STELLAR_ALLOY_SWORD = alloySword("stellar_alloy_sword", STELLAR);
+    public static final RegistryObject<Item> STELLAR_ALLOY_PICKAXE = alloyPickaxe("stellar_alloy_pickaxe", STELLAR);
+    public static final RegistryObject<Item> STELLAR_ALLOY_AXE = alloyAxe("stellar_alloy_axe", STELLAR);
+    public static final RegistryObject<Item> STELLAR_ALLOY_SHOVEL = alloyShovel("stellar_alloy_shovel", STELLAR);
+    public static final RegistryObject<Item> STELLAR_ALLOY_HOE = alloyHoe("stellar_alloy_hoe", STELLAR);
+    public static final RegistryObject<Item> STELLAR_ALLOY_HELMET = alloyArmor("stellar_alloy_helmet", STELLAR, ArmorItem.Type.HELMET);
+    public static final RegistryObject<Item> STELLAR_ALLOY_CHESTPLATE = alloyArmor("stellar_alloy_chestplate", STELLAR, ArmorItem.Type.CHESTPLATE);
+    public static final RegistryObject<Item> STELLAR_ALLOY_LEGGINGS = alloyArmor("stellar_alloy_leggings", STELLAR, ArmorItem.Type.LEGGINGS);
+    public static final RegistryObject<Item> STELLAR_ALLOY_BOOTS = alloyArmor("stellar_alloy_boots", STELLAR, ArmorItem.Type.BOOTS);
     public static final RegistryObject<Item> PHOTON_COLLECTOR = ITEMS.register("photon_collector", () -> new net.minecraft.world.item.BlockItem(Blocks.PHOTON_COLLECTOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> PHOTON_DECAY_CHAMBER = ITEMS.register("photon_decay_chamber", () -> new net.minecraft.world.item.BlockItem(Blocks.PHOTON_DECAY_CHAMBER.get(), new Item.Properties()));
     public static final RegistryObject<Item> PHOTON_BLASTER_INFUSER = ITEMS.register("photon_blaster_infuser", () -> new net.minecraft.world.item.BlockItem(Blocks.PHOTON_BLASTER_INFUSER.get(), new Item.Properties()));
@@ -233,6 +315,17 @@ public static final RegistryObject<Item> HALO_OF_THE_FIRMAMENT =
                 "halo_of_the_firmament",
                 () -> new HaloOfTheFirmamentItem(new Item.Properties().stacksTo(1))
         );
+
+public static final RegistryObject<Item> RITUAL_BOOK_TRIAL = ITEMS.register(
+        "ritual_book_trial", () -> new RitualRecipeBookItem(new Item.Properties(), RitualRecipeBookItem.Kind.TRIAL));
+public static final RegistryObject<Item> RITUAL_BOOK_ADVENT = ITEMS.register(
+        "ritual_book_advent", () -> new RitualRecipeBookItem(new Item.Properties(), RitualRecipeBookItem.Kind.ADVENT));
+public static final RegistryObject<Item> RITUAL_BOOK_FIRMAMENT = ITEMS.register(
+        "ritual_book_firmament", () -> new RitualRecipeBookItem(new Item.Properties(), RitualRecipeBookItem.Kind.FIRMAMENT));
+public static final RegistryObject<Item> RITUAL_BOOK_MINION = ITEMS.register(
+        "ritual_book_minion", () -> new RitualRecipeBookItem(new Item.Properties(), RitualRecipeBookItem.Kind.MINION));
+public static final RegistryObject<Item> RITUAL_BOOK_GMB = ITEMS.register(
+        "ritual_book_gmb", () -> new RitualRecipeBookItem(new Item.Properties(), RitualRecipeBookItem.Kind.GMB));
 
 
 
@@ -1014,6 +1107,17 @@ public static final RegistryObject<Item> GAMING_MASTER_BLADE =
                 () -> new com.tyami.forlaism.item.GamingMasterBladeItem(
                         new Item.Properties()
                 ));
+public static final RegistryObject<Item> THE_BLADE_OF_PLAYER =
+        ITEMS.register("the_blade_of_player",
+                () -> new com.tyami.forlaism.item.TheBladeOfPlayerItem(
+                        new Item.Properties()
+                ));
+// ===== infinity of blade =====
+public static final RegistryObject<Item> BLADE_OF_INFINITY =
+        ITEMS.register("blade_of_infinity",
+                () -> new com.tyami.forlaism.item.BladeOfInfinityItem(
+                        new Item.Properties()
+                ));
 public static final RegistryObject<Item> END_WARDEN_SUMMONER =
         ITEMS.register("end_warden_summoner",
                 () -> new com.tyami.forlaism.item.EndWardenSummonerItem(
@@ -1618,6 +1722,64 @@ public static final RegistryObject<Item> ROCKET_SHOTGUN =
 public static final RegistryObject<Item> ROCKET_RIFLE =
         ITEMS.register("rocket_rifle",
                 () -> new RocketRifleItem(new Item.Properties()));
+
+
+public static final RegistryObject<Item> CHAIN_SAW =
+        ITEMS.register("chain_saw",
+                () -> new com.tyami.forlaism.item.ChainSawItem(
+                        new Item.Properties()
+                                .durability(1024)));
+
+public static final RegistryObject<Item> TWILIGHT_PURPLE_DAGGER =
+        ITEMS.register("twilight_purple_dagger",
+                () -> new com.tyami.forlaism.item.TwilightPurpleDaggerItem(new Item.Properties()));
+
+public static final RegistryObject<Item> REINCARNATING_YELLOW_DAGGER =
+        ITEMS.register("reincarnating_yellow_dagger",
+                () -> new com.tyami.forlaism.item.ReincarnatingYellowDaggerItem(new Item.Properties()));
+
+public static final RegistryObject<Item> TWILIGHT_REVOLVING_MOONLIT_DAGGER =
+        ITEMS.register("twilight_revolving_moonlit_dagger",
+                () -> new com.tyami.forlaism.item.TwilightRevolvingMoonlitDaggerItem(new Item.Properties()));
+
+                public static final RegistryObject<Item> TWILIGHT_DIARY =
+        ITEMS.register("twilight_diary",
+                () -> new com.tyami.forlaism.item.TwilightDiaryItem(
+                        new Item.Properties().stacksTo(1)
+                ));
+
+// 工業機械 共通アップグレードモジュール（全工業機械のアップグレードスロット共通、最大3枠）
+/** アップグレード基板: 各アップグレードモジュールのベース素材。 */
+public static final RegistryObject<Item> UPGRADE_BOARD =
+        ITEMS.register("upgrade_board", () -> new Item(new Item.Properties()));
+
+/** 速度強化モジュール: 処理時間短縮（消費FE増）。 */
+public static final RegistryObject<Item> SPEED_UPGRADE =
+        ITEMS.register("speed_upgrade", () -> new com.tyami.forlaism.item.UpgradeModuleItem(
+                new Item.Properties().stacksTo(8), "tooltip.forlaism.speed_upgrade"));
+
+/** 効率強化モジュール: 消費FE減。 */
+public static final RegistryObject<Item> EFFICIENCY_UPGRADE =
+        ITEMS.register("efficiency_upgrade", () -> new com.tyami.forlaism.item.UpgradeModuleItem(
+                new Item.Properties().stacksTo(8), "tooltip.forlaism.efficiency_upgrade"));
+
+/** 搬出自動化モジュール: 隣接チェスト/機械へ自動プッシュ。 */
+public static final RegistryObject<Item> EJECT_UPGRADE =
+        ITEMS.register("eject_upgrade", () -> new com.tyami.forlaism.item.UpgradeModuleItem(
+                new Item.Properties().stacksTo(1), "tooltip.forlaism.eject_upgrade"));
+
+/** ランク強化モジュール: 処理速度と消費効率を同時に底上げする上位モジュール。 */
+public static final RegistryObject<Item> RANK_UPGRADE =
+        ITEMS.register("rank_upgrade", () -> new com.tyami.forlaism.item.UpgradeModuleItem(
+                new Item.Properties().stacksTo(8), "tooltip.forlaism.rank_upgrade"));
+
+/** 光子飛行装置: 光子を蓄積しエリトラ常時加速飛行できるチェストプレート。 */
+public static final RegistryObject<Item> PHOTON_FLIGHT_DEVICE =
+        ITEMS.register("photon_flight_device", () -> new com.tyami.forlaism.item.PhotonFlightDeviceItem(new Item.Properties().stacksTo(1)));
+
+/** 微睡生成機ブロックアイテム。 */
+public static final RegistryObject<Item> SLUMBER_GENERATOR =
+        ITEMS.register("slumber_generator", () -> new net.minecraft.world.item.BlockItem(Blocks.SLUMBER_GENERATOR.get(), new Item.Properties()));
 
 }
 

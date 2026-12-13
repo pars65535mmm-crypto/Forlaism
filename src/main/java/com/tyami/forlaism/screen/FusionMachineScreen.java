@@ -37,6 +37,7 @@ public class FusionMachineScreen extends AbstractContainerScreen<FusionMachineMe
         int y = (height - imageHeight) / 2;
 
         guiGraphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+        UpgradePanelHelper.drawUpgradePanel(guiGraphics, x, y, imageWidth, 3);
 
         // FE バー (左側: x+12, y+18..70)
         int energyScaled = menu.getScaledEnergy();
@@ -75,5 +76,13 @@ public class FusionMachineScreen extends AbstractContainerScreen<FusionMachineMe
                     Component.literal("FO: " + menu.getFluidAmount() + " / " + menu.getFluidCapacity() + " mB")
             ), Optional.empty(), mouseX, mouseY);
         }
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
+        if (UpgradePanelHelper.isInsidePanel(mouseX, mouseY, guiLeft, guiTop, imageWidth, 3)) {
+            return false;
+        }
+        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton);
     }
 }

@@ -139,7 +139,7 @@ public class GamingMasterBladeItem extends SwordItem implements IAnimatedTextIte
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("GMB")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5f, 0.15f, 0.45f)
                 .sway(1.8f, 0.10f, 0.30f)
                 .gradient(

@@ -630,7 +630,7 @@ public class NoxLuxUhrwerkItem extends SwordItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("ノクスルクスヴェルク")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .glow(0x60AA00FF, 1);
     }
 
@@ -642,7 +642,7 @@ public class NoxLuxUhrwerkItem extends SwordItem implements IAnimatedTextItem {
     public AnimatedText createAnimatedTooltip(ItemStack stack, int lineIndex) {
 
         if (lineIndex == 1) {
-            return AnimatedText.of("夜に沈んでいた、だって4000年も待ったんだから。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     .typewriter(2, 20);
         }
 

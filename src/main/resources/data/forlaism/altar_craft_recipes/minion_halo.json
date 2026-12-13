@@ -1,0 +1,22 @@
+{
+  "type": "shaped",
+  "pattern": [
+    " HHHHH ",
+    "HOOCOOH",
+    "HOEGEYH",
+    "HOYBYOH",
+    "HOEGEYH",
+    "HOOCOOH",
+    " HHHHH "
+  ],
+  "key": {
+    "H": { "item": "forlaism:hihiirokane" },
+    "C": { "item": "forlaism:forlaism_crystal" },
+    "O": { "item": "minecraft:bone_block" },
+    "E": { "item": "minecraft:ender_eye" },
+    "G": { "item": "minecraft:ghast_tear" },
+    "Y": { "item": "minecraft:gold_block" },
+    "B": { "item": "forlaism:ritual_book_minion" }
+  },
+  "result": { "item": "forlaism:minion_halo", "count": 1 }
+}

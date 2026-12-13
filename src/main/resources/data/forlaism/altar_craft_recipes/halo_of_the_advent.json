@@ -1,0 +1,22 @@
+{
+  "type": "shaped",
+  "pattern": [
+    " HHHHH ",
+    "H EGE H",
+    "HEFEFEH",
+    "HGBNPGH",
+    "HEFEFEH",
+    "H EGE H",
+    " HHHHH "
+  ],
+  "key": {
+    "H": { "item": "forlaism:hihiirokane" },
+    "E": { "item": "minecraft:ender_pearl" },
+    "G": { "item": "minecraft:glowstone_dust" },
+    "F": { "item": "forlaism:forlaism_star_core" },
+    "P": { "item": "forlaism:photon_crystal" },
+    "N": { "item": "minecraft:nether_star" },
+    "B": { "item": "forlaism:ritual_book_advent" }
+  },
+  "result": { "item": "forlaism:halo_of_the_advent", "count": 1 }
+}

@@ -50,7 +50,7 @@ public class DeterminationItem extends Item
     // 炎が内側から燃え上がるように、深紅→炎→白→金が巡る。
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("決意")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 // 心の内に燃え続ける炎のような揺らぎ
                 .wave(Waveform.SINE, 2.0F, 0.35F, 0.50F)
                 .sway(1.0F, 0.25F, 0.40F)
@@ -81,7 +81,7 @@ public class DeterminationItem extends Item
 
         // 1行目: 決意の定義
         if (lineIndex == 1) {
-            return AnimatedText.of("やり抜く力。押し通す力。諦めない力。不動の力。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     // 揺るがぬ意志を表す力強い波
                     .wave(Waveform.SMOOTHSTEP, 1.2F, 0.30F, 0.35F)
                     // 中心から外へ広がる「意志の放射」
@@ -103,7 +103,7 @@ public class DeterminationItem extends Item
 
         // 2行目: 自由枠
         if (lineIndex == 2) {
-            return AnimatedText.of("— その歩みは、誰にも止められない。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     // 静かに、だが力強く
                     .typewriter(2, 20)
                     // 深紅 → 金 の逆流

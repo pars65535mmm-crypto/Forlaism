@@ -38,7 +38,7 @@ public class BloodMoonItem extends ForalisItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("血の月の珠")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.35F, 0.50F)
                 .gradient(0xFF000000, 0xFF8B0000, 0xFFFF2222, 0xFF8B0000)
                 .gradientSpeed(0.8F)

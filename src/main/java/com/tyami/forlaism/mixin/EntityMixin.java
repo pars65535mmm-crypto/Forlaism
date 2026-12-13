@@ -69,34 +69,6 @@ public abstract class EntityMixin {
     }
 
 
-    /**
-     * Prevent remove(RemovalReason).
-     */
-    @Inject(
-            method = "remove",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void forlaism$preventRemove(
-            Entity.RemovalReason reason,
-            CallbackInfo ci
-    ) {
-
-        Entity self =
-                (Entity) (Object) this;
-
-        if (!(self instanceof Player player)) {
-            return;
-        }
-
-        if (!HaloOfTheAdventAbility.isProtected(player)) {
-            return;
-        }
-
-        ci.cancel();
-    }
-
-
     /*
      * =========================================================
      * 温泉拘束UOM

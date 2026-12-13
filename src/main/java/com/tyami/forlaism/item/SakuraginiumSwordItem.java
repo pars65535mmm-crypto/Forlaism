@@ -39,7 +39,7 @@ public class SakuraginiumSwordItem extends SwordItem implements IAnimatedTextIte
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("サクラギニウムの剣")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .gradient(0xFFFFB7C5, 0xFFFFFFFF, 0xFFFF69B4)
                 .gradientSpeed(0.8F)
                 .gradientPhase(0.6F)

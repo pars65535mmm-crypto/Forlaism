@@ -53,7 +53,7 @@ public class ImaginationItem extends Item
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("想像")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(Waveform.SINE, 1.5F, 0.55F, 0.5F)
                 .sway(0.8F, 0.35F, 0.3F)
                 .gradient(
@@ -92,7 +92,7 @@ public class ImaginationItem extends Item
     public AnimatedText createAnimatedTooltip(ItemStack stack, int lineIndex) {
 
         if (lineIndex == 1) {
-            return AnimatedText.of("想像と創造は違う意味を持つ、だが創造するためには創造するものを想像しなければならない")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     .wave(Waveform.SMOOTHSTEP, 1.2F, 0.30F, 0.35F)
                     .gradient(
                             GradientDirection.LEFT_TO_RIGHT,
@@ -109,7 +109,7 @@ public class ImaginationItem extends Item
         }
 
         if (lineIndex == 2) {
-            return AnimatedText.of("想像トハ創造奴カ?")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     .scrambleResolve(40, "諠ｳ蜒上→縺ｯ縺昴≧縺槭≧?")
                     .typewriter(2, 20)
                     .gradient(COLOR_BLUE, COLOR_PURPLE, COLOR_RED)

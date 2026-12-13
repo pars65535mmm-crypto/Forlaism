@@ -107,7 +107,7 @@ public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(Equip
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("ハニワノヤリ")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFFFF6600, 0xFFFFFF00, 0xFFFF00FF, 0xFF00FFFF, 0xFFFF6600)
                 .gradientSpeed(1.5F)

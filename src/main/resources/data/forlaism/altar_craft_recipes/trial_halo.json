@@ -1,0 +1,22 @@
+{
+  "type": "shaped",
+  "pattern": [
+    " HHHHH ",
+    "H CQA H",
+    "HCEAECH",
+    "HQNBNQH",
+    "HCEAECH",
+    "H CQA H",
+    " HHHHH "
+  ],
+  "key": {
+    "H": { "item": "forlaism:hihiirokane" },
+    "C": { "item": "forlaism:forlaism_crystal" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "E": { "item": "minecraft:ender_eye" },
+    "Q": { "item": "minecraft:quartz_block" },
+    "N": { "item": "minecraft:nether_star" },
+    "B": { "item": "forlaism:ritual_book_trial" }
+  },
+  "result": { "item": "forlaism:trial_halo", "count": 1 }
+}

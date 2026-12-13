@@ -27,7 +27,7 @@ public class CriticalCoreItem extends ForalisItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("臨界核")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFFFF0000, 0xFFFFAA00, 0xFFFFFFFF, 0xFFFF00FF)
                 .gradientSpeed(0.9F)

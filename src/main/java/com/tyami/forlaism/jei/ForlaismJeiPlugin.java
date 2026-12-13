@@ -1,19 +1,29 @@
 package com.tyami.forlaism.jei;
 
 import com.tyami.forlaism.Forlaism;
+import com.tyami.forlaism.recipe.AltarCraftRecipeManager;
+import com.tyami.forlaism.registry.Blocks;
 import com.tyami.forlaism.registry.Items;
+import com.tyami.forlaism.screen.AltarCraftScreen;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.List;
-
+/**
+ * Forlaism JEI プラグイン。
+ *
+ * <p>工業レシピは {@link IndustrialRecipeCategory} 1 カテゴリに集約し、
+ * {@code forlaism:industrial_processing} の JSON データパックレシピを
+ * RecipeManager から自動取得して全て表示する。
+ * 儀式（AltarCraft）は専用カテゴリを維持。
+ */
 @JeiPlugin
 public class ForlaismJeiPlugin implements IModPlugin {
 
@@ -31,39 +41,10 @@ public class ForlaismJeiPlugin implements IModPlugin {
         var h = registration.getJeiHelpers().getGuiHelper();
 
         registration.addRecipeCategories(
-
-                new Tier2RecipeCategory(
-                        h,
-                        Tier2RecipeCategory.ALLOY,
-                        Component.translatable(
-                                "block.forlaism.forlaism_alloy_machine"
-                        ),
-                        new ItemStack(
-                                Items.FORLAISM_ALLOY_MACHINE.get()
-                        )
-                ),
-
-                new Tier2RecipeCategory(
-                        h,
-                        Tier2RecipeCategory.CONCENTRATOR,
-                        Component.translatable(
-                                "block.forlaism.forlaism_concentrator"
-                        ),
-                        new ItemStack(
-                                Items.FORLAISM_CONCENTRATOR.get()
-                        )
-                ),
-
-                new Tier2RecipeCategory(
-                        h,
-                        Tier2RecipeCategory.REACTOR,
-                        Component.translatable(
-                                "block.forlaism.forlaism_reactor"
-                        ),
-                        new ItemStack(
-                                Items.FORLAISM_REACTOR.get()
-                        )
-                )
+                // 工業加工（全工業レシピを自動表示）
+                new IndustrialRecipeCategory(h, new ItemStack(Items.FORLAISM_ALLOY_MACHINE.get())),
+                // 儀式祭壇 (7x7)
+                new AltarCraftRecipeCategory(h)
         );
     }
 
@@ -71,80 +52,34 @@ public class ForlaismJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
 
         // =========================================================
-        // Alloy Machine
+        // 工業加工レシピ（JSON データパックを RecipeManager から自動取得）
         // =========================================================
-
         registration.addRecipes(
-                Tier2RecipeCategory.ALLOY,
-                List.of(
-                        new Tier2JeiRecipe(
-                                List.of(
-                                        new ItemStack(
-                                                net.minecraft.world.item.Items.IRON_INGOT
-                                        )
-                                ),
-                                new ItemStack(
-                                        Items.FORLAISM_IRON_ALLOY.get()
-                                ),
-                                1000,
-                                2000,
-                                100
-                        )
-                )
+                IndustrialRecipeCategory.TYPE,
+                IndustrialRecipeCategory.getAllRecipes()
         );
 
         // =========================================================
-        // Concentrator
+        // Altar Craft (7x7)
         // =========================================================
-
         registration.addRecipes(
-                Tier2RecipeCategory.CONCENTRATOR,
-                List.of(
-                        new Tier2JeiRecipe(
-                                List.of(
-                                        new ItemStack(
-                                                Items.FORLAISM_IRON_ALLOY.get()
-                                        )
-                                ),
-                                new ItemStack(
-                                        Items.FORLAISM_CONCENTRATED_IRON_ALLOY.get()
-                                ),
-                                1000,
-                                2000,
-                                100
-                        )
-                )
+                AltarCraftRecipeCategory.TYPE,
+                AltarCraftRecipeManager.getAll()
         );
+    }
 
-        // =========================================================
-        // Forlaism Reactor
-        //
-        // 不完全なフォラリス星核
-        //        ↓
-        // フォラリス星核
-        //
-        // FO: 10000 mB
-        // Energy: 5000 FE/t
-        // Time: 1280 ticks (64 seconds)
-        // =========================================================
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        // 工業加工の触媒
+        registration.addRecipeCatalyst(new ItemStack(Items.FORLAISM_ALLOY_MACHINE.get()), IndustrialRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(Items.FORLAISM_CONCENTRATOR.get()), IndustrialRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(Items.FORLAISM_REACTOR.get()), IndustrialRecipeCategory.TYPE);
+        // 儀式
+        registration.addRecipeCatalyst(new ItemStack(Blocks.RITUAL_ALTAR.get()), AltarCraftRecipeCategory.TYPE);
+    }
 
-        registration.addRecipes(
-                Tier2RecipeCategory.REACTOR,
-                List.of(
-                        new Tier2JeiRecipe(
-                                List.of(
-                                        new ItemStack(
-                                                Items.INCOMPLETE_FORLAISM_STAR_CORE.get()
-                                        )
-                                ),
-                                new ItemStack(
-                                        Items.FORLAISM_STAR_CORE.get()
-                                ),
-                                10000,
-                                5000,
-                                1280
-                        )
-                )
-        );
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addRecipeClickArea(AltarCraftScreen.class, 150, 74, 20, 16, AltarCraftRecipeCategory.TYPE);
     }
 }

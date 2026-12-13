@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "forlaism:upgrade_board"
+    },
+    {
+      "item": "forlaism:void_alloy_ingot"
+    },
+    {
+      "item": "forlaism:void_alloy_ingot"
+    }
+  ],
+  "result": {
+    "item": "forlaism:rank_upgrade",
+    "count": 1
+  }
+}

@@ -52,6 +52,9 @@ public abstract class LivingEntityMadoromiMixin {
         // クライアント除外
         if (self.level().isClientSide) return;
 
+        // 【point5】遊戯者の剣で保護された敵は干渉不可
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(self)) return;
+
         // 微睡ダメージ以外は素通し
         if (!source.is(MadoromiDamageSource.MADOROMI)) return;
 
@@ -94,6 +97,9 @@ public abstract class LivingEntityMadoromiMixin {
         LivingEntity self = (LivingEntity) (Object) this;
 
         if (self.level().isClientSide) return;
+
+        // 【point5】遊戯者の剣で保護された敵は干渉不可
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(self)) return;
 
         // 微睡実行中は何もしない（バニラ setHealth を通す）
         if (MadoromiDamageSource.isExecuting()) return;

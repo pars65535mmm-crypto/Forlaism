@@ -61,7 +61,7 @@ public class MasterpieceClockItem extends Item
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("Masterpiece Clock")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(Waveform.SINE, 1.5F, 0.45F, 0.60F)
                 .sway(1.5F, 0.35F, 0.45F)
                 .gradient(
@@ -98,7 +98,7 @@ public class MasterpieceClockItem extends Item
     @Override
     public AnimatedText createAnimatedTooltip(ItemStack stack, int lineIndex) {
         if (lineIndex == 1) {
-            return AnimatedText.of("針は止まらない。世界が止まろうとも。所有者が居なくなろうとも。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     .wave(Waveform.SINE, 0.5F, 0.35F, 0.40F)
                     .sway(0.8F, 0.25F, 0.30F)
                     .gradient(GradientDirection.LEFT_TO_RIGHT,

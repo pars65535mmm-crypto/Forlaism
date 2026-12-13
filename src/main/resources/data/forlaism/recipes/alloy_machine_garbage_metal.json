@@ -1,0 +1,15 @@
+{
+  "type": "forlaism:industrial_processing",
+  "machine": "forlaism:forlaism_alloy_machine",
+  "input": {
+    "item": "forlaism:garbage_metal"
+  },
+  "input_count": 1,
+  "fluid_per_operation": 1000,
+  "result": {
+    "item": "forlaism:adametal",
+    "count": 1
+  },
+  "processing_time": 100,
+  "energy_per_tick": 20
+}

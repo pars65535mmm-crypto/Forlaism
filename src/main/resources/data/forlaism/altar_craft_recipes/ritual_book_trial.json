@@ -1,0 +1,10 @@
+{
+  "type": "shapeless",
+  "ingredients": [
+    { "item": "forlaism:hihiirokane", "count": 1 },
+    { "item": "minecraft:book", "count": 1 },
+    { "item": "minecraft:amethyst_shard", "count": 4 },
+    { "item": "minecraft:quartz", "count": 8 }
+  ],
+  "result": { "item": "forlaism:ritual_book_trial", "count": 1 }
+}

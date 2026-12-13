@@ -73,6 +73,9 @@ public abstract class MinionHaloMixin {
     ) {
         LivingEntity self = (LivingEntity) (Object) this;
 
+        // 【point5】遊戯者の剣で保護された敵は干渉不可
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(self)) return;
+
         if (!forlaism$hasMinionHalo(self)) return;
 
         // 不死フラグが OFF なら普通に死ぬ

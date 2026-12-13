@@ -1,0 +1,10 @@
+{
+  "type": "shapeless",
+  "ingredients": [
+    { "item": "forlaism:hihiirokane", "count": 1 },
+    { "item": "minecraft:book", "count": 1 },
+    { "item": "minecraft:bone", "count": 8 },
+    { "item": "minecraft:ghast_tear", "count": 1 }
+  ],
+  "result": { "item": "forlaism:ritual_book_minion", "count": 1 }
+}

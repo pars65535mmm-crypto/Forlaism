@@ -32,7 +32,7 @@ public class NullItem extends Item implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("null")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFF000000, 0xFF8800FF, 0xFF000000)
                 .gradientSpeed(0.6F)

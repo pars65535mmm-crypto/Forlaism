@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:chests/desert_pyramid",
+    "minecraft:chests/jungle_temple"
+  ]
+}

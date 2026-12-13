@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "forlaism:prism_alloy_ingot"
+    },
+    {
+      "item": "forlaism:prism_alloy_ingot"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "result": {
+    "item": "forlaism:general_circuit",
+    "count": 2
+  }
+}

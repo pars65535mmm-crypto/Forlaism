@@ -104,7 +104,7 @@ public class ChickenCannonItem extends Item implements GeoItem, IAnimatedTextIte
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("チキンキャノン")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .gradient(0xFFFFAA00, 0xFFFFFFFF)
                 .gradientSpeed(0.8F)
                 .gradientPhase(0.5F);

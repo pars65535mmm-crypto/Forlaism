@@ -49,7 +49,12 @@ public final class TrialHaloState {
     }
 
     public static synchronized boolean isProtectedActivator(Entity entity) {
-        return entity != null && PROTECTED_ACTIVATORS.contains(entity.getUUID());
+        if (entity == null) return false;
+        UUID uuid = entity.getUUID();
+        if (PROTECTED_ACTIVATORS.contains(uuid)) {
+            return true;
+        }
+        return com.tyami.forlaism.item.HaloOfTheAdventAbility.isProtected(uuid);
     }
 
     public static synchronized boolean isClientTarget(UUID uuid) {

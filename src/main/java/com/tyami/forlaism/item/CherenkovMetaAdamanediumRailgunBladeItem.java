@@ -304,7 +304,7 @@ if (level instanceof ServerLevel sl && player instanceof net.minecraft.server.le
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("チェレンコフ・メタアダマンエディウム・レールガン・ブレード")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.35F, 0.50F)
                 .gradient(0xFF0040FF, 0xFF40C0FF, 0xFFFFFFFF, 0xFFFFAA00)
                 .gradientSpeed(1.6F)

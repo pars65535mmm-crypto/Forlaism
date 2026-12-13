@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "forlaism:stellar_alloy_ingot"
+    },
+    {
+      "item": "forlaism:stellar_alloy_ingot"
+    },
+    {
+      "item": "forlaism:general_circuit"
+    }
+  ],
+  "result": {
+    "item": "forlaism:general_photon_circuit",
+    "count": 2
+  }
+}

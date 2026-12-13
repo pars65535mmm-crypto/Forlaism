@@ -119,7 +119,7 @@ public class AnbicrleberItem extends SwordItem implements IAnimatedTextItem {
     // =========================================================
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("アンビシレーバー")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .dropIn(12.0f, 8.0f, 2.0f)
                 .withColor(0xABCDEF);
     }
@@ -130,7 +130,7 @@ public class AnbicrleberItem extends SwordItem implements IAnimatedTextItem {
     @Override
     public AnimatedText createAnimatedTooltip(ItemStack stack, int lineIndex) {
         if (lineIndex == 1) {
-            return AnimatedText.of("時を忘れた剣。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     .scrambleResolve(40, "口寺ｦ妄。れﾅ二")
                     .withColor(0xABCDEF);
         }

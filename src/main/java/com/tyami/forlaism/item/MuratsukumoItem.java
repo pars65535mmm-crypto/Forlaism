@@ -85,7 +85,7 @@ public class MuratsukumoItem extends SwordItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("双刀 ムラツクモ")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFF220044, 0xFF8844FF, 0xFFFFFFFF, 0xFF44AAFF)
                 .gradientSpeed(0.7F)

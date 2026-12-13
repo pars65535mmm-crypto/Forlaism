@@ -27,7 +27,7 @@ public class MetaAdamantineItem extends ForalisItem implements IAnimatedTextItem
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("メタアダマンタイン")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFF00DFFF, 0xFF000080, 0xFFFFFFFF)
                 .gradientSpeed(0.6F)

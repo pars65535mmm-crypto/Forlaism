@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "HBH",
+    " R "
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "H": { "item": "minecraft:hopper" },
+    "B": { "item": "forlaism:upgrade_board" }
+  },
+  "result": {
+    "item": "forlaism:eject_upgrade",
+    "count": 1
+  }
+}

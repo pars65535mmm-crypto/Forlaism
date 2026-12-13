@@ -45,6 +45,9 @@ public abstract class LivingEntityRinneMixin {
         // クライアント除外
         if (target.level().isClientSide) return;
 
+        // 【point5】遊戯者の剣で保護された敵は干渉不可
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(target)) return;
+
         // 輪廻ダメージ以外は素通し
         if (!source.is(RinneDamageSource.RINNE)) return;
 

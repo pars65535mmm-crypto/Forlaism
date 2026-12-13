@@ -1,0 +1,11 @@
+{
+  "type": "forlaism:add_item",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "#forlaism:temple_chests"
+    }
+  ],
+  "item": "forlaism:twilight_purple_dagger",
+  "chance": 0.002
+}

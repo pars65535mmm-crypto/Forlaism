@@ -38,7 +38,7 @@ public class ChallengeItem extends ForalisItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("挑戦")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
 
                 // 中央から外へ色が流れる（自分の方へ引き寄せるイメージ）
                 .rotate(-6.0f)
@@ -64,7 +64,7 @@ public class ChallengeItem extends ForalisItem implements IAnimatedTextItem {
         return switch (lineIndex) {
             // 1行目（タイトル扱い）
             /* 
-            case 0 -> AnimatedText.of("挑戦")
+            case 0 -> AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.0")
                     .rotate(-6.0f)
                     .gradient(GradientDirection.CENTER_OUT,
                             0xFFFF0000, 0xFFFFFFFF, 0xFFFF0000)
@@ -73,7 +73,7 @@ public class ChallengeItem extends ForalisItem implements IAnimatedTextItem {
                     */
 
             // 2行目
-            case 1 -> AnimatedText.of("あらゆる現実をすべて")
+            case 1 -> AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     // 軽く傾ける = 現実をねじ曲げる
                 .rotate(-18.0f)
                 // 中央から外へ色が流れる（自分の方へ引き寄せるイメージ）
@@ -94,7 +94,7 @@ public class ChallengeItem extends ForalisItem implements IAnimatedTextItem {
   
 
             // 3行目
-            case 2 -> AnimatedText.of("自分の方へねじ曲げたのだ")
+            case 2 -> AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     // 軽く傾ける = 現実をねじ曲げる
                 .rotate(-10.0f)
                 // 中央から外へ色が流れる（自分の方へ引き寄せるイメージ）

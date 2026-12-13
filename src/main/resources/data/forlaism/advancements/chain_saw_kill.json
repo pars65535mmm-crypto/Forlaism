@@ -1,0 +1,46 @@
+{
+  "display": {
+    "icon": {
+      "item": "forlaism:chain_saw"
+    },
+    "title": {
+      "text": "チェーンソーではなくチェンソー",
+      "color": "red"
+    },
+    "description": {
+      "text": "ブレードの先端で敵を切り刻む。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "forlaism:root",
+  "criteria": {
+    "has_chain_saw": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "damage": {
+          "type": {
+            "is_direct": true
+          }
+        },
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "mainhand": {
+                  "items": [
+                    "forlaism:chain_saw"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

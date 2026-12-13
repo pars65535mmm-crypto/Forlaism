@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " L ",
+    "IBI",
+    " L "
+  ],
+  "key": {
+    "L": { "item": "minecraft:lapis_lazuli" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "B": { "item": "forlaism:upgrade_board" }
+  },
+  "result": {
+    "item": "forlaism:efficiency_upgrade",
+    "count": 1
+  }
+}

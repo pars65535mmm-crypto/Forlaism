@@ -21,7 +21,7 @@ public class MadoromuItem extends ForalisItem implements IAnimatedTextItem { // 
     // IAnimatedTextItem のメソッドを実装（これで自動的に名前が AnimatedText になる！）
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("微睡む九十九の夢")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .gradient(0xFFFFFFFF, 0xFF000000, 0xFFFFFFFF)
                 .gradientSpeed(0.6f)
                 .gradientPhase(0.8f);

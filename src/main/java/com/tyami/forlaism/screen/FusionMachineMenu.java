@@ -35,6 +35,9 @@ public class FusionMachineMenu extends AbstractContainerMenu {
 
         this.blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(handler -> {
             this.addSlot(new SlotItemHandler(handler, 0, 80, 35));
+            for (int i = 0; i < 3; i++) {
+                this.addSlot(new SlotItemHandler(handler, 1 + i, 176 + UpgradePanelHelper.SLOT_OFFSET_X + 1, UpgradePanelHelper.SLOT_OFFSET_Y + 1 + i * 18));
+            }
         });
 
         addDataSlots(data);
@@ -88,7 +91,7 @@ public class FusionMachineMenu extends AbstractContainerMenu {
     private static final int VANILLA_SLOT_COUNT = HOTBAR_SLOT_COUNT + PLAYER_INVENTORY_SLOT_COUNT;
     private static final int VANILLA_FIRST_SLOT_INDEX = 0;
     private static final int TE_INVENTORY_FIRST_SLOT_INDEX = VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT;
-    private static final int TE_INVENTORY_SLOT_COUNT = 1;
+    private static final int TE_INVENTORY_SLOT_COUNT = 4;
 
     @Override
     public ItemStack quickMoveStack(Player playerIn, int index) {

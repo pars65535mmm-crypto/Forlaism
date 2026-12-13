@@ -27,7 +27,7 @@ public class RinnediumIngotItem extends ForalisItem implements IAnimatedTextItem
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("リンネディウムインゴット")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.40F, 0.50F)
                 .gradient(0xFF1A0033, 0xFFAA00FF, 0xFFFFFFFF, 0xFF6600CC)
                 .gradientSpeed(1.0F)

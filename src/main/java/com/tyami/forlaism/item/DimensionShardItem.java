@@ -28,7 +28,7 @@ public class DimensionShardItem extends Item implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("次元のカケラ")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.35F, 0.50F)
                 .gradient(0xFF1A0033, 0xFFAA00FF, 0xFFFFFFFF, 0xFF6600CC)
                 .gradientSpeed(0.9F)

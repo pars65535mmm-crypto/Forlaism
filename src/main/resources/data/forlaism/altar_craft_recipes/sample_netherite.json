@@ -1,0 +1,8 @@
+{
+  "_comment": "サンプル: 金インゴット16個でダイヤモンド4個（shapeless）",
+  "type": "shapeless",
+  "ingredients": [
+    { "item": "minecraft:gold_ingot", "count": 16 }
+  ],
+  "result": { "item": "minecraft:diamond", "count": 4 }
+}

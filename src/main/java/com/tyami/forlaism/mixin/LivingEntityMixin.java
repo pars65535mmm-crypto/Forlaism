@@ -22,6 +22,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
 
+    @org.spongepowered.asm.mixin.Shadow
+    public int deathTime;
+
+    /**
+     * 遊戯者の剣で倒した敵は消滅させない。
+     * バニラの tickDeath が20tick後に remove(KILLED) するのを抑止し、
+     * 「倒れたまま永遠に停止（point3）」ではなく「宇宙化（point6）」として保持する。
+     */
+    @Inject(
+            method = "tickDeath",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void forlaism$preventDisappearOnPlayDamage(
+            CallbackInfo ci
+    ) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.isCosmos(self)) {
+            // 宇宙化した敵は、倒れた姿勢で固定せず、宇宙として保持する
+            this.deathTime++;
+            ci.cancel();
+        }
+    }
+
     /**
      * All damage is rejected.
      *
@@ -79,6 +103,11 @@ public abstract class LivingEntityMixin {
 
         LivingEntity self =
                 (LivingEntity) (Object) this;
+
+        // 【point5/point6】遊戯者の剣で保護された敵は「時間逆行」等で復活させない
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(self)) {
+            return;
+        }
 
         if (!(self instanceof ServerPlayer player)) {
             return;
@@ -252,7 +281,8 @@ public abstract class LivingEntityMixin {
         /*
          * Halo覚醒者のHPは外部から減少させない。
          */
-        if (health < player.getHealth()) {
+        if (health < player.getHealth()
+                && health != HaloOfTheAdventAbility.SAFE_HEALTH) {
             ci.cancel();
         }
     }

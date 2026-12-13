@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "item": "forlaism:basic_generator"
+    },
+    "title": {
+      "translate": "advancement.forlaism.obtain_basic_generator.title"
+    },
+    "description": {
+      "translate": "advancement.forlaism.obtain_basic_generator.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "parent": "forlaism:root",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["forlaism:basic_generator"]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ]
+}

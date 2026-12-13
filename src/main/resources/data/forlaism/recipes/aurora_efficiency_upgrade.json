@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "forlaism:upgrade_board"
+    },
+    {
+      "item": "forlaism:aurora_alloy_ingot"
+    }
+  ],
+  "result": {
+    "item": "forlaism:efficiency_upgrade",
+    "count": 1
+  }
+}

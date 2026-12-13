@@ -203,7 +203,7 @@ public class FraslatiaItem extends SwordItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("フラスラティア")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.20F, 0.45F)
                 .gradient(
                         0xFF002244,   // 深い青

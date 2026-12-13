@@ -28,7 +28,7 @@ public class UtsuwaItem extends Item implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("ウツワ")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .gradient(0xFF888888, 0xFFDDDDDD, 0xFF888888);
     }
 

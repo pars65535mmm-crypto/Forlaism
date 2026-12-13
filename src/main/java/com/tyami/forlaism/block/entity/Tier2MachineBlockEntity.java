@@ -1,159 +1,228 @@
 package com.tyami.forlaism.block.entity;
 
+import com.tyami.forlaism.recipe.IndustrialRecipe;
 import com.tyami.forlaism.registry.Fluids;
-import com.tyami.forlaism.util.CustomEnergyStorage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.Containers;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
 
-/** Shared FE/FO/inventory implementation for Tier 2 processing machines. */
-public abstract class Tier2MachineBlockEntity extends BlockEntity implements MenuProvider {
+/**
+ * 共通 Tier 2 加工機械。{@link BaseIndustrialBlockEntity} を継承し、
+ * 入力 → 出力 + FO 消費 + FE/t 消費 + 進捗の標準加工ループを提供する。
+ *
+ * <p>レシピは以下の優先順で解決する:
+ * <ol>
+ *   <li>JSON データパック {@code forlaism:industrial_processing}（{@code data/forlaism/recipes/}）</li>
+ *   <li>後方互換のコンストラクタ引数（inputPredicate + output + maxProgress + ...）フォールバック</li>
+ * </ol>
+ */
+public abstract class Tier2MachineBlockEntity extends BaseIndustrialBlockEntity {
+
     public static final int ENERGY_CAPACITY = 50000;
     public static final int MAX_ENERGY_RECEIVE = 1000;
     public static final int FLUID_CAPACITY = 10000;
+
     protected final int maxProgress;
     protected final int energyPerTick;
     protected final int fluidPerOperation;
     protected final Predicate<ItemStack> inputPredicate;
     protected final ItemStack output;
     private final String translationKey;
-    protected int progress;
 
-    protected final ItemStackHandler itemHandler = new ItemStackHandler(2) {
-        @Override protected void onContentsChanged(int slot) { setChanged(); }
-        @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return slot == 0 && inputPredicate.test(stack);
-        }
-    };
-    protected CustomEnergyStorage energyStorage =
-        new CustomEnergyStorage(ENERGY_CAPACITY, MAX_ENERGY_RECEIVE);
-    protected final FluidTank fluidTank = new FluidTank(FLUID_CAPACITY) {
-        @Override protected void onContentsChanged() { setChanged(); }
-        @Override public boolean isFluidValid(FluidStack stack) { return stack.getFluid() == Fluids.FO.get(); }
-    };
-    private LazyOptional<IItemHandler> itemCapability = LazyOptional.empty();
-    private LazyOptional<IEnergyStorage> energyCapability = LazyOptional.empty();
-    private LazyOptional<IFluidHandler> fluidCapability = LazyOptional.empty();
-    protected final ContainerData data = new ContainerData() {
-        @Override public int get(int index) { return switch (index) {
-            case 0 -> progress; case 1 -> maxProgress; case 2 -> energyStorage.getEnergyStored();
-            case 3 -> energyStorage.getMaxEnergyStored(); case 4 -> fluidTank.getFluidAmount();
-            case 5 -> fluidTank.getCapacity(); default -> 0; }; }
-        @Override public void set(int index, int value) { if (index == 0) progress = value; else if (index == 2) energyStorage.setEnergy(value); }
-        @Override public int getCount() { return 6; }
-    };
-
-    protected Tier2MachineBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state,
-                                      Predicate<ItemStack> inputPredicate, ItemStack output, int maxProgress, int energyPerTick, int fluidPerOperation, String translationKey) {
-        super(type, pos, state); this.inputPredicate = inputPredicate; this.output = output;
-        this.maxProgress = maxProgress; this.energyPerTick = energyPerTick; this.fluidPerOperation = fluidPerOperation; this.translationKey = translationKey;
+    protected Tier2MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
+                                      Predicate<ItemStack> inputPredicate, ItemStack output, int maxProgress,
+                                      int energyPerTick, int fluidPerOperation, String translationKey) {
+        this(type, pos, state, inputPredicate, output, maxProgress, energyPerTick, fluidPerOperation,
+                translationKey, ENERGY_CAPACITY, MAX_ENERGY_RECEIVE, FLUID_CAPACITY);
     }
 
-    @Override public Component getDisplayName() { return Component.translatable(translationKey); }
-    @Nullable @Override public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
-        return new com.tyami.forlaism.screen.Tier2MachineMenu(id, inv, this, data);
+    protected Tier2MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
+                                      Predicate<ItemStack> inputPredicate, ItemStack output, int maxProgress,
+                                      int energyPerTick, int fluidPerOperation, String translationKey,
+                                      int energyCapacity, int maxEnergyReceive, int fluidCapacity) {
+        super(type, pos, state, 1, 1, UPGRADE_SLOTS, energyCapacity, maxEnergyReceive, fluidCapacity);
+        this.inputPredicate = inputPredicate;
+        this.output = output;
+        this.maxProgress = Math.max(1, maxProgress);
+        this.energyPerTick = energyPerTick;
+        this.fluidPerOperation = fluidPerOperation;
+        this.translationKey = translationKey;
     }
-    public ContainerData getData() { return data; }
 
-public static void tick(Level level, BlockPos pos, BlockState state, Tier2MachineBlockEntity machine) {
-    if (level.isClientSide) return;
+    // ---- 名称 / GUI ----
 
-    ItemStack input = machine.itemHandler.getStackInSlot(0);
-    ItemStack result = machine.itemHandler.getStackInSlot(1);
+    @Override
+    public Component getDisplayName() { return Component.translatable(translationKey); }
 
-    // 入力アイテムに応じた今回の加工結果
-    ItemStack operationOutput = machine.getOutputForInput(input);
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int id, @NotNull Inventory inv, @NotNull Player player) {
+        return new com.tyami.forlaism.screen.Tier2MachineMenu(menuType(), id, inv, this, data);
+    }
 
-    boolean canOutput =
-            result.isEmpty()
-                    || (ItemStack.isSameItem(result, operationOutput)
-                    && result.getCount() < result.getMaxStackSize());
+    /** この機械の MenuType。サブクラスで上書き可能。 */
+    protected net.minecraft.world.inventory.MenuType<?> menuType() { return menuTypeFor(this); }
 
-    if (!input.isEmpty()
-            && machine.inputPredicate.test(input)
-            && canOutput
-            && machine.fluidTank.getFluidAmount() >= machine.fluidPerOperation
-            && machine.energyStorage.getEnergyStored() >= machine.energyPerTick) {
+    public static net.minecraft.world.inventory.MenuType<?> menuTypeFor(Tier2MachineBlockEntity be) {
+        if (be instanceof AlloyMachineBlockEntity) return com.tyami.forlaism.registry.MenuTypes.FORLAISM_ALLOY_MACHINE_MENU.get();
+        if (be instanceof ConcentratorBlockEntity) return com.tyami.forlaism.registry.MenuTypes.FORLAISM_CONCENTRATOR_MENU.get();
+        return com.tyami.forlaism.registry.MenuTypes.FORLAISM_REACTOR_MENU.get();
+    }
 
-        machine.energyStorage.extractEnergyInternal(
-                machine.energyPerTick,
-                false
-        );
+    // ---- 液体 ----
 
-        machine.progress++;
+    @Override
+    protected boolean isFluidValidForTank(FluidStack stack) { return stack.getFluid() == Fluids.FO.get(); }
 
-        if (machine.progress >= machine.maxProgress) {
+    // ---- 進捗 / 入力検証 ----
 
-            // 入力を1個消費
-            machine.itemHandler.extractItem(0, 1, false);
+    @Override
+    protected boolean isInputValid(int slot, ItemStack stack) { return inputPredicate.test(stack); }
 
-            // FOを消費
-            machine.fluidTank.drain(
-                    machine.fluidPerOperation,
-                    IFluidHandler.FluidAction.EXECUTE
-            );
+    @Override
+    public int getMaxProgress() {
+        return getEffectiveMaxProgress(currentMaxProgress());
+    }
 
-            // 出力
-            if (result.isEmpty()) {
-                machine.itemHandler.setStackInSlot(
-                        1,
-                        operationOutput.copy()
-                );
-            } else {
-                result.grow(1);
+    /** 進行中の基準となる maxProgress（JSON レシピが優先）。 */
+    public int currentMaxProgress() {
+        IndustrialRecipe recipe = findRecipe(level, currentInput());
+        if (recipe != null) return recipe.processingTime();
+        return maxProgress;
+    }
+
+    public int currentEnergyPerTick() {
+        IndustrialRecipe recipe = findRecipe(level, currentInput());
+        int base = recipe != null ? recipe.energyPerTick() : energyPerTick;
+        return getEffectiveEnergyPerTick(base);
+    }
+
+    public int currentFluidPerOperation() {
+        IndustrialRecipe recipe = findRecipe(level, currentInput());
+        return recipe != null ? recipe.fluidPerOperation() : fluidPerOperation;
+    }
+
+    private ItemStack currentInput() { return itemHandler.getStackInSlot(0); }
+
+    // ---- 後方互換アクセサ ----
+
+    public IItemHandlerModifiable getRawItemHandler() { return itemHandler; }
+
+    protected ItemStack getOutputForInput(ItemStack input) { return output; }
+
+    // ---- メインティック ----
+
+    public static void tick(Level level, BlockPos pos, BlockState state, Tier2MachineBlockEntity machine) {
+        if (level.isClientSide) return;
+
+        ItemStack input = machine.itemHandler.getStackInSlot(0);
+        ItemStack result = machine.itemHandler.getStackInSlot(1);
+
+        // JSON データパックレシピを優先、なければコンストラクタ指定のフォールバックを使う
+        IndustrialRecipe recipe = machine.findRecipe(level, input);
+
+        // 1回の加工で消費する入力個数
+        int inputCount = recipe != null ? recipe.inputCount() : 1;
+
+        // 今回の加工結果
+        ItemStack operationOutput = recipe != null ? recipe.result() : machine.getOutputForInput(input);
+
+        int effectiveFluidPerOperation = recipe != null ? recipe.fluidPerOperation() : machine.fluidPerOperation;
+        int effectiveEnergyPerTick = machine.getEffectiveEnergyPerTick(recipe != null ? recipe.energyPerTick() : machine.energyPerTick);
+        int effectiveMaxProgress = machine.getEffectiveMaxProgress(recipe != null ? recipe.processingTime() : machine.maxProgress);
+
+        // 液体入力（JSON レシピの fluid_input）
+        FluidStack requiredFluid = recipe != null ? recipe.fluidInput() : null;
+        int fluidCost = requiredFluid != null ? requiredFluid.getAmount() : effectiveFluidPerOperation;
+
+        boolean canOutput = canFit(machine.itemHandler, 1, operationOutput);
+
+        boolean inputOk = !input.isEmpty()
+                && (recipe != null ? recipe.matchesInput(input) : machine.inputPredicate.test(input))
+                && input.getCount() >= inputCount;
+
+        boolean fluidOk = machine.fluidTank.getFluidAmount() >= fluidCost
+                && (requiredFluid == null || machine.fluidTank.getFluid().isFluidEqual(requiredFluid) || machine.fluidTank.isEmpty());
+
+        boolean energyOk = machine.energyStorage.getEnergyStored() >= effectiveEnergyPerTick;
+
+        // 液体出力スペース確認（JSON レシピの fluid_output）
+        FluidStack fluidOutput = recipe != null ? recipe.fluidOutput() : null;
+        boolean fluidOutputOk = fluidOutput == null
+                || machine.fluidTank.getCapacity() - machine.fluidTank.getFluidAmount() >= fluidOutput.getAmount();
+
+        if (inputOk && canOutput && fluidOk && energyOk && fluidOutputOk) {
+
+            machine.energyStorage.extractEnergyInternal(effectiveEnergyPerTick, false);
+
+            machine.progress++;
+
+            if (machine.progress >= effectiveMaxProgress) {
+                // 入力消費
+                machine.itemHandler.extractItem(0, inputCount, false);
+
+                // 液体入力消費
+                if (fluidCost > 0) {
+                    machine.fluidTank.drain(fluidCost, IFluidHandler.FluidAction.EXECUTE);
+                }
+
+                // アイテム出力
+                insertOutput(machine.itemHandler, 1, operationOutput);
+
+                // 副産物（確率）
+                if (recipe != null && !recipe.byproduct().isEmpty()
+                        && level.random.nextFloat() < recipe.byproductChance()) {
+                    insertOutput(machine.itemHandler, 1, recipe.byproduct());
+                }
+
+                // 液体出力
+                if (fluidOutput != null) {
+                    machine.fluidTank.fill(fluidOutput.copy(), IFluidHandler.FluidAction.EXECUTE);
+                }
+
+                machine.progress = 0;
             }
 
+            setChanged(level, pos, state);
+
+        } else if (machine.progress > 0) {
             machine.progress = 0;
+            setChanged(level, pos, state);
         }
 
-        setChanged(level, pos, state);
-
-    } else if (machine.progress > 0) {
-
-        machine.progress = 0;
-        setChanged(level, pos, state);
+        // 自動搬出
+        machine.ejectOutputs(level, pos);
     }
-}
 
-    @Override public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) return itemCapability.cast();
-        if (cap == ForgeCapabilities.ENERGY) return energyCapability.cast();
-        if (cap == ForgeCapabilities.FLUID_HANDLER) return fluidCapability.cast();
-        return super.getCapability(cap, side);
+    private static boolean canFit(IItemHandlerModifiable handler, int slot, ItemStack stack) {
+        if (stack.isEmpty()) return true;
+        ItemStack existing = handler.getStackInSlot(slot);
+        if (existing.isEmpty()) return true;
+        if (!ItemStack.isSameItemSameTags(existing, stack)) return false;
+        return existing.getCount() + stack.getCount() <= existing.getMaxStackSize();
     }
-    @Override public void onLoad() { super.onLoad(); itemCapability = LazyOptional.of(() -> itemHandler); energyCapability = LazyOptional.of(() -> energyStorage); fluidCapability = LazyOptional.of(() -> fluidTank); }
-    @Override public void invalidateCaps() { super.invalidateCaps(); itemCapability.invalidate(); energyCapability.invalidate(); fluidCapability.invalidate(); }
-    @Override protected void saveAdditional(CompoundTag tag) { super.saveAdditional(tag); tag.put("inventory", itemHandler.serializeNBT()); tag.putInt("energy", energyStorage.getEnergyStored()); tag.putInt("progress", progress); fluidTank.writeToNBT(tag); }
-    @Override public void load(CompoundTag tag) { super.load(tag); itemHandler.deserializeNBT(tag.getCompound("inventory")); energyStorage.setEnergy(tag.getInt("energy")); progress = tag.getInt("progress"); fluidTank.readFromNBT(tag); }
-    public void drops() { SimpleContainer inventory = new SimpleContainer(2); inventory.setItem(0, itemHandler.getStackInSlot(0)); inventory.setItem(1, itemHandler.getStackInSlot(1)); if (level != null) Containers.dropContents(level, worldPosition, inventory); }
 
-protected ItemStack getOutputForInput(ItemStack input) {
-    return output;
-}
-
+    private static void insertOutput(IItemHandlerModifiable handler, int slot, ItemStack stack) {
+        if (stack.isEmpty()) return;
+        ItemStack existing = handler.getStackInSlot(slot);
+        if (existing.isEmpty()) {
+            handler.setStackInSlot(slot, stack.copy());
+        } else if (ItemStack.isSameItemSameTags(existing, stack)) {
+            existing.grow(stack.getCount());
+            handler.setStackInSlot(slot, existing);
+        }
+    }
 }

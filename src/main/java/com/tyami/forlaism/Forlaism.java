@@ -1,10 +1,12 @@
 package com.tyami.forlaism;
 
 import com.tyami.forlaism.registry.*;
+import com.tyami.forlaism.screen.AltarCraftScreen;
 import com.tyami.forlaism.screen.FusionMachineScreen;
 import com.tyami.forlaism.screen.InserterScreen;
 import com.tyami.forlaism.screen.Tier2MachineScreen;
 import com.tyami.forlaism.screen.PhotonMachineScreen;
+import com.tyami.forlaism.screen.SlumberGeneratorScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -56,6 +58,8 @@ public class Forlaism {
         FluidTypes.FLUID_TYPES.register(modEventBus);
         BlockEntities.BLOCK_ENTITIES.register(modEventBus);
         MenuTypes.MENUS.register(modEventBus);
+        com.tyami.forlaism.registry.ModRecipes.RECIPE_TYPES.register(modEventBus);
+        com.tyami.forlaism.registry.ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModEntityTypes.ENTITY_TYPES.register(modEventBus);
         CreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         com.tyami.forlaism.registry.ModLootModifiers.LOOT_MODIFIERS.register(modEventBus);
@@ -83,6 +87,8 @@ public class Forlaism {
         com.tyami.forlaism.quantum.QuantumTransferNetwork.setServer(event.getServer());
         com.tyami.forlaism.world.PossibilityGlobalData.isPending();
         com.tyami.forlaism.erase.EraseRegistry.loadFrom(event.getServer());
+        // 儀式祭壇 7x7 クラフトレシピ（JSON）をリロード
+        com.tyami.forlaism.recipe.AltarCraftRecipeManager.reload(event.getServer());
     }
 
 
@@ -236,12 +242,17 @@ event.registerEntityRenderer(
     }
 
     @SubscribeEvent
+    public static void registerItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
+        com.tyami.forlaism.client.ForlaismItemColors.register(event);
+    }
+
+    @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
 
         WaveTextRegistry.registerItemName(
         Items.FORLAISM_STAR_CORE.get(),
-        stack -> AnimatedText.of("フォラリス星核")
+        stack -> AnimatedText.translatable(stack.getDescriptionId())
 .wave(2.5f, 0.05f, 0.5f) // 上下の揺れ（ちょっとゆっくり）
             .gradient(0xFF98FB98, 0xFFAFEEEE, 0xFFE0FFFF) // さっきの淡いカラー
             .gradientSpeed(2.5f)   // スピードを大幅アップ（シャカシャカ動かす）
@@ -250,7 +261,7 @@ event.registerEntityRenderer(
 
         WaveTextRegistry.registerItemName(
             Items.FREEZER_CLOCK.get(),
-            stack -> AnimatedText.of("回る冷凍時計")
+            stack -> AnimatedText.translatable(stack.getDescriptionId())
                 .wave(2.8f, 0.15f, 0.45f)
                 .gradient(0xFF00FFFF, 0xFFE0FFFF, 0xFF87CEFA, 0xFFFFFFFF)
                 .gradientSpeed(1.5f)
@@ -283,6 +294,8 @@ event.registerEntityRenderer(
                     Tier2MachineScreen::new
             );
             MenuScreens.register(MenuTypes.PHOTON_MACHINE_MENU.get(), PhotonMachineScreen::new);
+            MenuScreens.register(MenuTypes.SLUMBER_GENERATOR_MENU.get(), SlumberGeneratorScreen::new);
+            MenuScreens.register(MenuTypes.ALTAR_CRAFT_MENU.get(), AltarCraftScreen::new);
 
                         net.minecraft.client.renderer.item.ItemProperties.register(
                     Items.DEMISE_ELD_METAL_BOW.get(),
@@ -401,6 +414,7 @@ private void commonSetup(FMLCommonSetupEvent event) {
         com.tyami.forlaism.quantum.ReactorRecipes.bootstrap();
         com.tyami.forlaism.recipe.ModBrewingRecipes.registerRecipes();
         com.tyami.forlaism.recipe.AltarRecipes.bootstrap();
+        com.tyami.forlaism.animation.TwilightDaggerAnimations.init();
     });
 }
 

@@ -20,7 +20,7 @@ public class HihiirokaneItem extends Item implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("ヒヒイロカネ")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .dropIn(50.0F, 12.0F, 3.0F)
                 // ピンク -> 白 -> ピンク の動くグラデ
                 .gradient(0xFFFF69B4, 0xFFFFFFFF, 0xFFFF69B4)

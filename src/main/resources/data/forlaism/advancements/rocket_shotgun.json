@@ -16,7 +16,7 @@
       "conditions": {
         "items": [
           {
-            "item": "forlaism:rocket_shotgun"
+            "items": ["forlaism:rocket_shotgun"]
           }
         ]
       }

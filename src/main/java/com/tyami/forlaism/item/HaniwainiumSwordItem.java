@@ -127,7 +127,7 @@ public class HaniwainiumSwordItem extends SwordItem
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("ハニワイニウムの剣")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFF8B4513, 0xFFD2B48C, 0xFFFFFFFF, 0xFFD2B48C, 0xFF8B4513)
                 .gradientSpeed(0.7F)

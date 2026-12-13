@@ -292,7 +292,7 @@ private static final AnimatedText CHRONOS_NAME =
         // line 1：フレーバーテキスト
         // 「あの日までは…」の切なさを、色ノイズでざわつかせる
         if (lineIndex == 1) {
-            return AnimatedText.of("希望を持っていれば救われるって、あの日までは....そう思ってたんだ。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     .typewriter(1, 10)
                     .withColor(0xFFAAAAAA)
                     .colorNoise(8, 0.5F, 0.3F);

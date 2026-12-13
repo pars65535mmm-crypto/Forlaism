@@ -149,9 +149,25 @@ public static final RegistryObject<LiquidBlock> ONSEN =
                             .sound(SoundType.METAL)));
 
     // Tier 2 machines
+    public static final RegistryObject<Block> BASIC_GENERATOR =
+            BLOCKS.register("basic_generator", () ->
+                    new com.tyami.forlaism.block.BasicGeneratorBlock(BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3.5F, 6.0F)
+                            .sound(SoundType.METAL)));
+
     public static final RegistryObject<Block> FORLAISM_ALLOY_MACHINE =
             BLOCKS.register("forlaism_alloy_machine", () ->
                     new com.tyami.forlaism.block.AlloyMachineBlock(BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(4.0F, 6.0F)
+                            .sound(SoundType.METAL)));
+
+    public static final RegistryObject<Block> SLUMBER_GENERATOR =
+            BLOCKS.register("slumber_generator", () ->
+                    new com.tyami.forlaism.block.SlumberGeneratorBlock(BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
                             .strength(4.0F, 6.0F)

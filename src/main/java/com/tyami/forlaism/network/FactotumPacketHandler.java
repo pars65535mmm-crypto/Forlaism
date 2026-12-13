@@ -1,6 +1,9 @@
 package com.tyami.forlaism.network;
 
 import com.tyami.forlaism.Forlaism;
+import com.tyami.forlaism.magusevoker.MagusAttackPacket;
+import com.tyami.forlaism.magusevoker.MagusLightningPacket;
+import com.tyami.forlaism.magusevoker.MagusSyncPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
@@ -28,6 +31,12 @@ public class FactotumPacketHandler {
                 .decoder(ChangeMiningRangePacket::new)
                 .encoder(ChangeMiningRangePacket::encode)
                 .consumerMainThread(ChangeMiningRangePacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(MachineConfigPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(MachineConfigPacket::new)
+                .encoder(MachineConfigPacket::encode)
+                .consumerMainThread(MachineConfigPacket::handle)
                 .add();
 
         CHANNEL.messageBuilder(CherenkovEffectPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
@@ -104,10 +113,25 @@ public class FactotumPacketHandler {
                 .consumerMainThread(AltarScrollPacket::handle)
                 .add();
 
+        // =========================================================
+        // 儀式祭壇 7x7 クラフト GUI
+        // =========================================================
+        CHANNEL.messageBuilder(RequestOpenAltarCraftGuiPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(RequestOpenAltarCraftGuiPacket::new)
+                .encoder(RequestOpenAltarCraftGuiPacket::encode)
+                .consumerMainThread(RequestOpenAltarCraftGuiPacket::handle)
+                .add();
+
         CHANNEL.messageBuilder(TimeFreezeSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(TimeFreezeSyncPacket::new)
                 .encoder(TimeFreezeSyncPacket::encode)
                 .consumerMainThread(TimeFreezeSyncPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(InfinityCosmosSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(InfinityCosmosSyncPacket::new)
+                .encoder(InfinityCosmosSyncPacket::encode)
+                .consumerMainThread(InfinityCosmosSyncPacket::handle)
                 .add();
 
         CHANNEL.messageBuilder(JillstlairleatWaveTextPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
@@ -147,6 +171,32 @@ public class FactotumPacketHandler {
                 .decoder(ScreenShakePacket::new)
                 .encoder(ScreenShakePacket::encode)
                 .consumerMainThread(ScreenShakePacket::handle)
+                .add();
+
+        // 戯ダメージ用 左クリック攻撃パケット
+        CHANNEL.messageBuilder(PlayDamageAttackPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(PlayDamageAttackPacket::new)
+                .encoder(PlayDamageAttackPacket::encode)
+                .consumerMainThread(PlayDamageAttackPacket::handle)
+                .add();
+
+        // 魔術師エヴォーカー（非Entityボス）
+        CHANNEL.messageBuilder(MagusSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(MagusSyncPacket::new)
+                .encoder(MagusSyncPacket::encode)
+                .consumerMainThread(MagusSyncPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(MagusLightningPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(MagusLightningPacket::new)
+                .encoder(MagusLightningPacket::encode)
+                .consumerMainThread(MagusLightningPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(MagusAttackPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(MagusAttackPacket::new)
+                .encoder(MagusAttackPacket::encode)
+                .consumerMainThread(MagusAttackPacket::handle)
                 .add();
 
         

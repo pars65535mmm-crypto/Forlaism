@@ -2,6 +2,7 @@ package com.tyami.forlaism.registry;
 
 import com.tyami.forlaism.Forlaism;
 import com.tyami.forlaism.block.entity.FusionMachineBlockEntity;
+import com.tyami.forlaism.block.entity.BasicGeneratorBlockEntity;
 import com.tyami.forlaism.block.entity.InserterBlockEntity;
 import com.tyami.forlaism.block.entity.QuantumTransferDeviceInBlockEntity;
 import com.tyami.forlaism.block.entity.QuantumTransferDeviceOutBlockEntity;
@@ -9,6 +10,7 @@ import com.tyami.forlaism.block.entity.PhotonMachineBlockEntity;
 import com.tyami.forlaism.block.entity.AlloyMachineBlockEntity;
 import com.tyami.forlaism.block.entity.ConcentratorBlockEntity;
 import com.tyami.forlaism.block.entity.ReactorBlockEntity;
+import com.tyami.forlaism.block.entity.SlumberGeneratorBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -24,10 +26,20 @@ public class BlockEntities {
 
     public static final RegistryObject<BlockEntityType<PhotonMachineBlockEntity>> PHOTON_MACHINE = BLOCK_ENTITIES.register("photon_machine", () -> BlockEntityType.Builder.of((pos, state) -> new PhotonMachineBlockEntity(pos, state, PhotonMachineBlockEntity.Kind.COLLECTOR), Blocks.PHOTON_COLLECTOR.get(), Blocks.PHOTON_DECAY_CHAMBER.get(), Blocks.PHOTON_BLASTER_INFUSER.get(), Blocks.PHOTON_CONDENSER.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<BasicGeneratorBlockEntity>> BASIC_GENERATOR =
+            BLOCK_ENTITIES.register("basic_generator", () ->
+                    BlockEntityType.Builder.of(BasicGeneratorBlockEntity::new,
+                            Blocks.BASIC_GENERATOR.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<FusionMachineBlockEntity>> FORLAISM_FUSION_MACHINE =
             BLOCK_ENTITIES.register("forlaism_fusion_machine", () ->
                     BlockEntityType.Builder.of(FusionMachineBlockEntity::new,
                             Blocks.FORLAISM_FUSION_MACHINE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<SlumberGeneratorBlockEntity>> SLUMBER_GENERATOR =
+            BLOCK_ENTITIES.register("slumber_generator", () ->
+                    BlockEntityType.Builder.of(SlumberGeneratorBlockEntity::new,
+                            Blocks.SLUMBER_GENERATOR.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<AlloyMachineBlockEntity>> FORLAISM_ALLOY_MACHINE =
             BLOCK_ENTITIES.register("forlaism_alloy_machine", () ->

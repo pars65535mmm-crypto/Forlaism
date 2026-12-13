@@ -1,0 +1,23 @@
+{
+  "type": "shaped",
+  "pattern": [
+    " HHHHH ",
+    "HSSDEDH",
+    "HENPNPH",
+    "HDNFBEH",
+    "HENPNPH",
+    "HSSDEDH",
+    " HHHHH "
+  ],
+  "key": {
+    "H": { "item": "forlaism:hihiirokane" },
+    "S": { "item": "forlaism:forlaism_star_core" },
+    "D": { "item": "minecraft:diamond_block" },
+    "E": { "item": "minecraft:echo_shard" },
+    "P": { "item": "forlaism:photon_crystal" },
+    "N": { "item": "minecraft:nether_star" },
+    "F": { "item": "forlaism:halo_of_the_firmament" },
+    "B": { "item": "forlaism:ritual_book_gmb" }
+  },
+  "result": { "item": "forlaism:gaming_master_blade", "count": 1 }
+}

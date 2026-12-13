@@ -18,6 +18,20 @@ public abstract class TrialHaloServerLevelMixin {
         TrialHaloEngine.sweep((ServerLevel) (Object) this);
     }
 
+    @Inject(method = "tick", at = @At("RETURN"))
+    private void forlaism$trialHaloClientSync(java.util.function.BooleanSupplier hasTimeLeft, CallbackInfo ci) {
+        ServerLevel level = (ServerLevel) (Object) this;
+        for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+            if (!TrialHaloState.isProtectedActivator(player)) continue;
+
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHealthPacket(
+                    player.getHealth(),
+                    player.getFoodData().getFoodLevel(),
+                    player.getFoodData().getSaturationLevel()
+            ));
+        }
+    }
+
     @Inject(
             method = "addFreshEntity",
             at = @At("HEAD"),

@@ -1,0 +1,15 @@
+{
+  "type": "forlaism:industrial_processing",
+  "machine": "forlaism:forlaism_reactor",
+  "input": {
+    "item": "forlaism:incomplete_forlaism_star_core"
+  },
+  "input_count": 1,
+  "fluid_per_operation": 10000,
+  "result": {
+    "item": "forlaism:forlaism_star_core",
+    "count": 1
+  },
+  "processing_time": 1280,
+  "energy_per_tick": 20000
+}

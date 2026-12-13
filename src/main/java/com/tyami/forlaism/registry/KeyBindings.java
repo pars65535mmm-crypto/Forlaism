@@ -37,6 +37,14 @@ public final class KeyBindings {
             "key.categories.forlaism"
     );
 
+    /** 儀式祭壇 7x7 クラフト GUI 開閉キー（デフォルト M）。 */
+    public static final KeyMapping ALTAR_CRAFT_GUI = new KeyMapping(
+            "key.forlaism.altar_craft_gui",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_M,
+            "key.categories.forlaism"
+    );
+
     private KeyBindings() {
     }
 
@@ -44,5 +52,6 @@ public final class KeyBindings {
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(GRAPPLE_FIRE);
         event.register(MASTERPIECE_CLOCK_BIND);
+        event.register(ALTAR_CRAFT_GUI);
     }
 }

@@ -41,7 +41,7 @@ public class DeathMetalItem extends Item implements IAnimatedTextItem {
 
         // 1行目だけアニメーション
         if (lineIndex == 1) {
-            return AnimatedText.of("輪廻の向こう側へ....")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     // 波
                     .wave(2.5F, 0.35F, 0.50F)
                     // グラデーション：暗い紫 → 薄い紫 → 白 → 薄い紫 → 暗い紫

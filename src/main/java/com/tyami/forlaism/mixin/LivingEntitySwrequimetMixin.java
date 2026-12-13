@@ -45,6 +45,11 @@ public abstract class LivingEntitySwrequimetMixin {
             return;
         }
 
+        // 【point5】遊戯者の剣で保護された敵は干渉不可
+        if (com.tyami.forlaism.playdamage.PlayDamageShield.shouldBlock(target)) {
+            return;
+        }
+
         // 攻撃者を取得
         if (!(source.getEntity() instanceof Player player)) {
             return;

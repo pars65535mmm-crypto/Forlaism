@@ -46,7 +46,7 @@ public class DulamClockItem extends Item
     // 時計の振り子のようにゆっくり揺れる wave と合わせる。
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("ドゥラムクロック")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 // 青白 ⇄ 黄 をゆっくり循環
                 .gradient(COLOR_ICE, COLOR_GOLD)
                 .gradientSpeed(0.35F)
@@ -65,7 +65,7 @@ public class DulamClockItem extends Item
 
         // 1行目: 説明文
         if (lineIndex == 1) {
-            return AnimatedText.of("時は有限であり、刻は非有限である。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     // 波をゆるく
                     .wave(Waveform.SMOOTHSTEP, 1.2F, 0.20F, 0.40F)
                     // 逆方向グラデで「時の流れ」を表現
@@ -78,7 +78,7 @@ public class DulamClockItem extends Item
 
         // 2行目: もうちょい説明
         if (lineIndex == 2) {
-            return AnimatedText.of("止まった時は、二度と戻らない。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     .gradient(COLOR_ICE, COLOR_GOLD, COLOR_ICE)
                     .gradientSpeed(0.20F)
                     .glow(0x50000000, 1);

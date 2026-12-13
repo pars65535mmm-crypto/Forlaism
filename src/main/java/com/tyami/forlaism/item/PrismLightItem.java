@@ -57,7 +57,7 @@ public class PrismLightItem extends ForalisItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("プリズムライト")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.0F, 0.25F, 0.45F)
                 .gradient(0xFFFFFFFF, 0xFFFF88FF, 0xFF88FFFF, 0xFFFFFFFF)
                 .gradientSpeed(1.0F)

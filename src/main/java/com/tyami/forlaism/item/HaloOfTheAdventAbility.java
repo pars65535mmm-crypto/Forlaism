@@ -198,15 +198,15 @@ if (!player.getAbilities().flying) {
 }
 
         /*
-         * Snapshot is updated every tick.
-         *
-         * This is the state that will be restored if death somehow
-         * reaches LivingEntity#die.
+         * Snapshot is updated every tick, but ONLY when healthy.
+         * 汚染されたNBT（マイナスHPや死亡状態）が保存されて無限死亡封印になるのを完全に防ぐ。
          */
-        SNAPSHOTS.put(
-                player.getUUID(),
-                HaloSnapshot.capture(player)
-        );
+        if (player.getHealth() > 0.0F && !player.isDeadOrDying() && player.deathTime == 0 && !player.isRemoved()) {
+            SNAPSHOTS.put(
+                    player.getUUID(),
+                    HaloSnapshot.capture(player)
+            );
+        }
     }
 
     private static void ensureHaloEquipped(Player player) {
@@ -308,7 +308,16 @@ if (!player.getAbilities().flying) {
     }
 
     public static boolean isProtected(Player player) {
-        return LOCKED_HALOS.containsKey(player.getUUID());
+        if (player == null) return false;
+
+        // サーバー側は界臨の光輪を一度装備すればLOCKED_HALOSへ入る。
+        // クライアント側は別マップを持たないため、同期済みCuriosスロットも確認する。
+        return LOCKED_HALOS.containsKey(player.getUUID()) || hasHalo(player);
+    }
+
+    public static boolean isProtected(UUID uuid) {
+        if (uuid == null) return false;
+        return LOCKED_HALOS.containsKey(uuid);
     }
 
     /**
@@ -389,18 +398,28 @@ if (!player.getAbilities().flying) {
 
             /*
              * NBT is restored on the server thread only.
+             * ロードするNBTから死亡・マイナスHPデータを完全に消去してから復元。
              */
-            player.load(nbt.copy());
+            CompoundTag cleanTag = nbt.copy();
+            cleanTag.putFloat("Health", SAFE_HEALTH);
+            cleanTag.putShort("DeathTime", (short) 0);
+            cleanTag.putShort("HurtTime", (short) 0);
+
+            try {
+                player.load(cleanTag);
+            } catch (Throwable ignored) {
+            }
 
             /*
              * Do not allow the snapshot to permanently turn the player
              * into a dead/removed entity.
              */
             player.revive();
-
             player.setHealth(SAFE_HEALTH);
-
+            player.deathTime = 0;
             player.clearFire();
+            player.getAbilities().invulnerable = true;
+            player.getAbilities().mayfly = true;
 
             player.setDeltaMovement(
                     player.getDeltaMovement()

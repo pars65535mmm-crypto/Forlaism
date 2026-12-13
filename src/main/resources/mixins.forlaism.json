@@ -46,7 +46,16 @@
     "ServerLevelTickControlMixin",
     "MobBloodMoonAIMixin",
     "LivingEntityBloodMoonHealMixin",
-    "TrialHaloEntityMixin"
+    "TrialHaloEntityMixin",
+    "TrialHaloRespawnMixin",
+    "PlayDamageShieldMixin",
+    "PlayDamageShieldLivingMixin",
+    "WorldChunkBoundsMixin",
+    "NoiseBasedAquiferBoundsMixin",
+    "magusevoker.LivingEntityDataAccessor",
+    "magusevoker.SynchedEntityDataAccessor",
+    "magusevoker.MagusPiercingLivingMixin",
+    "magusevoker.MagusEvokerServerLevelMixin"
   ],
   "client": [
     "MinecraftMixin",
@@ -61,7 +70,10 @@
     "client.PauseScreenMixin",
     "client.TrialHaloRenderMixin",
     "client.CreateWorldScreenNightmareMixin",
-    "gmb.EntityRenderDispatcherGMBEraseMixin"
+    "gmb.EntityRenderDispatcherGMBEraseMixin",
+    "magusevoker.MagusMinecraftAttackMixin",
+    "magusevoker.MagusLevelRenderMixin",
+    "magusevoker.MagusGuiMixin"
   ],
   "injectors": {
     "defaultRequire": 1

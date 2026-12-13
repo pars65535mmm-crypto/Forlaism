@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    " A "
+  ],
+  "key": {
+    "A": { "item": "forlaism:forlaism_iron_alloy" },
+    "B": { "item": "forlaism:photon_tiny_crystal" },
+    "C": { "item": "forlaism:general_circuit" }
+  },
+  "result": {
+    "item": "forlaism:upgrade_board",
+    "count": 2
+  }
+}

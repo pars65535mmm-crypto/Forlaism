@@ -42,7 +42,7 @@ public class CherenkovKonnyakuDaiteItem extends ForalisItem
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("チェレンコフコンニャクダイト")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.5F, 0.30F, 0.50F)
                 .gradient(0xFF0040FF, 0xFF40C0FF, 0xFFE0FFFF, 0xFF40C0FF)
                 .gradientSpeed(1.2F)

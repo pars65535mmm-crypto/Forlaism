@@ -100,7 +100,7 @@ public class DisasterItem extends SwordItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("ディザスター")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .gradient(0xFF330000, 0xFFFF4400, 0xFFFFDD00, 0xFFFF4400)
                 .gradientSpeed(0.8F)
                 .gradientPhase(0.7F);

@@ -1,0 +1,91 @@
+WaveTextLib 1.0.5 プレイヤーアニメーション機能ガイド
+====================================================
+
+概要
+----
+1.0.5では、既存のテキスト・アイテムAPIを変更せずに、プレイヤーモデル用の汎用キーフレームアニメーションAPIを追加しました。
+腕、脚、胴体、頭、帽子を独立して動かせます。刀を振る、しゃがんで跳ぶ、着地する、といった動きは、部位ごとのキーフレームを組み合わせて作成します。
+
+重要な互換性方針
+----------------
+既存の公開クラス、メソッド、登録方法、テキストの計算・描画経路は変更していません。1.0.4以前のコードは、そのまま同じ挙動で動きます。アニメーション機能は新しい com.tyami.watelib.animation パッケージを使った場合だけ有効になります。
+
+導入
+----
+通常のForge 1.20.1 MODと同じように、WaveTextLib 1.0.5を依存MODとして導入します。Java 17、Minecraft 1.20.1、Forge 47.xが必要です。
+
+基本概念
+--------
+AnimationPart は操作対象です。
+HEAD=頭、HAT=帽子、BODY=胴体、RIGHT_ARM/LEFT_ARM=右腕/左腕、RIGHT_LEG/LEFT_LEG=右脚/左脚です。
+
+AnimationTransform は位置と回転です。x/y/zはモデルピクセル単位、xRot/yRot/zRotはラジアンです。
+AnimationClip は長さ（tick）、部位ごとのキーフレーム、ループ設定を持つ不変オブジェクトです。
+
+最小の再生例
+------------
+import com.tyami.watelib.animation.*;
+
+AnimationClip wave = AnimationClip.builder(12)
+    .keyframe(AnimationPart.RIGHT_ARM, 0, AnimationTransform.IDENTITY)
+    .keyframe(AnimationPart.RIGHT_ARM, 4, new AnimationTransform(0, 0, 0, (float)Math.toRadians(-70), 0, 0))
+    .keyframe(AnimationPart.RIGHT_ARM, 8, new AnimationTransform(0, 0, 0, (float)Math.toRadians(70), 0, 0))
+    .keyframe(AnimationPart.RIGHT_ARM, 12, AnimationTransform.IDENTITY)
+    .build();
+PlayerAnimationController.play(player, wave);
+
+player は対象の net.minecraft.world.entity.player.Player です。終了するには PlayerAnimationController.stop(player) を呼びます。UUID版の play/stop も利用できます。
+サーバー側で自動同期させる場合は、先に AnimationRegistry.register("wave", wave) をサーバー・クライアント双方で呼んでください。PlayerAnimationController.play(player, wave) が登録IDを使って全クライアントへ同期します。
+
+キーフレームと補間
+------------------
+時間はtickです。20 tickが1秒です。同じ部位に複数のキーフレームを追加できます。最初のキーより前は最初の値、最後のキーより後は最後の値になります。.loop(true)で反復します。
+
+AnimationClip jump = AnimationClip.builder(24).loop(false)
+    .keyframe(AnimationPart.BODY, 0, AnimationTransform.IDENTITY)
+    .keyframe(AnimationPart.BODY, 6, new AnimationTransform(0, -3, 0, 0, 0, 0))
+    .keyframe(AnimationPart.BODY, 14, new AnimationTransform(0, 4, 0, 0, 0, 0))
+    .keyframe(AnimationPart.BODY, 18, AnimationTransform.IDENTITY, AnimationEasing.EASE_OUT)
+    .keyframe(AnimationPart.RIGHT_ARM, 6, new AnimationTransform(0, 0, 0, (float)Math.toRadians(-110), 0, 0))
+    .keyframe(AnimationPart.RIGHT_ARM, 18, new AnimationTransform(0, 0, 0, (float)Math.toRadians(30), 0, 0))
+    .build();
+
+補間は各区間の終点キーに指定したEasingを使います。LINEAR、SMOOTH、EASE_IN、EASE_OUTから選べます。
+
+刀を振る例
+----------
+AnimationClip slash = AnimationClip.builder(10)
+    .keyframe(AnimationPart.BODY, 0, AnimationTransform.IDENTITY)
+    .keyframe(AnimationPart.BODY, 3, new AnimationTransform(0, 0, 0, 0, (float)Math.toRadians(-20), 0))
+    .keyframe(AnimationPart.BODY, 8, new AnimationTransform(0, 0, 0, 0, (float)Math.toRadians(25), 0), AnimationEasing.EASE_OUT)
+    .keyframe(AnimationPart.RIGHT_ARM, 0, new AnimationTransform(0, 0, 0, (float)Math.toRadians(25), 0, 0))
+    .keyframe(AnimationPart.RIGHT_ARM, 3, new AnimationTransform(0, 0, 0, (float)Math.toRadians(-100), (float)Math.toRadians(-15), 0))
+    .keyframe(AnimationPart.RIGHT_ARM, 8, new AnimationTransform(0, 0, 0, (float)Math.toRadians(55), (float)Math.toRadians(20), 0), AnimationEasing.EASE_OUT)
+    .build();
+PlayerAnimationController.play(player, slash);
+
+同梱テストアイテム
+------------------
+ライブラリのテスト用に、クリエイティブの「道具とユーティリティ」タブへ「刀..?」を追加しています。見た目はバニラの棒です。
+右クリックすると、前方へ突進しながら約2秒（40tick）空中に留まり、胴体を一回転させつつ両腕・両脚を大きく振り回す乱れ切りアニメーションが再生されます。再生中は40tickのクールダウンが入ります。
+アイテムIDは watelib:katana_test です。
+
+描画視点
+--------
+三人称視点ではRenderPlayerEventに接続し、頭、帽子、胴体、両腕、両脚へ変換を加算します。自分のプレイヤーも他のプレイヤーも同じAPIで描画されます。
+
+一人称視点ではMinecraft標準が全身モデルを描画せず、腕（および手持ちアイテム）だけを描画します。そのため本APIはRenderArmEventを通じて左右の腕の変換を適用します。頭・胴体・脚を一人称画面に出す機能は本バージョンには実装していません。必要な場合は、MOD側で独自の一人称全身レンダラーを用意し、AnimationClip.sample(part, time)を利用してください。
+
+マルチプレイ同期について
+------------------------
+1.0.5ではサーバー経由の同期を実装しています。WaveTextLibはサーバーにも導入し、接続する全クライアントにも同じバージョンを導入してください。アニメーション定義はAnimationRegistryへ同じIDで登録し、サーバー側で AnimationNetwork.broadcast(player, "animation_id") を呼びます。サーバーが全クライアントへ対象UUIDとIDを送り、受信側が同じAnimationClipを再生します。
+
+例：AnimationRegistry.register("my_slash", slash); をサーバー・クライアント双方で実行し、サーバー側のアクション処理から AnimationNetwork.broadcast(player, "my_slash"); を呼びます。未知のIDは送信時にエラーになります。クライアントだけでPlayerAnimationController.playを呼ぶ場合は、従来どおりそのクライアント内だけで再生されます。
+
+API一覧
+-------
+AnimationPart / AnimationTransform / AnimationEasing / AnimationClip / PlayerAnimationController
+
+保守上の注意
+------------
+変換はバニラの現在のモデル姿勢に加算されます。バニラの歩行・攻撃を完全に置き換えるAPIではありません。AnimationClipはbuild後変更されないため、同じクリップを複数プレイヤーで安全に共有できます。

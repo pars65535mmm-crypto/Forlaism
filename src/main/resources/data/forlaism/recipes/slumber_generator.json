@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "forlaism:photon_high_crystal" },
+    { "item": "forlaism:forlaism_reactor" },
+    { "item": "minecraft:crying_obsidian" },
+    { "item": "forlaism:madoromu_block" }
+  ],
+  "result": {
+    "item": "forlaism:slumber_generator",
+    "count": 1
+  }
+}

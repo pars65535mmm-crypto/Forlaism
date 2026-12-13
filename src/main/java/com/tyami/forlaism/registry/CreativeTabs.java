@@ -63,6 +63,12 @@ public class CreativeTabs {
                                 output.accept(Items.FORLAISM_REACTOR.get());
                                 output.accept(Items.GENERAL_CIRCUIT.get()); output.accept(Items.GENERAL_PHOTON_CIRCUIT.get()); output.accept(Items.PHOTON_CIRCUIT.get()); output.accept(Items.ADVANCED_PHOTON_CIRCUIT.get()); output.accept(Items.REFINED_PHOTON_CIRCUIT.get()); output.accept(Items.HIGH_DENSITY_PHOTON_CIRCUIT.get()); output.accept(Items.HEAVY_PHOTON_CIRCUIT.get());
                                 output.accept(Items.KAIRO_SOTAI.get()); output.accept(Items.PHOTON_TINY_CRYSTAL.get()); output.accept(Items.PHOTON_SMALL_CRYSTAL.get()); output.accept(Items.PHOTON_CRYSTAL.get()); output.accept(Items.PHOTON_HIGH_CRYSTAL.get()); output.accept(Items.PHOTON_HIGH_PURITY_CRYSTAL.get()); output.accept(Items.PHOTON_MAXIMAL_HIGH_PURITY_CRYSTAL.get()); output.accept(Items.PHOTON_CRITICAL_CRYSTAL.get());
+                                output.accept(Items.PRISM_ALLOY_INGOT.get()); output.accept(Items.AURORA_ALLOY_INGOT.get()); output.accept(Items.EMBER_ALLOY_INGOT.get()); output.accept(Items.VOID_ALLOY_INGOT.get()); output.accept(Items.STELLAR_ALLOY_INGOT.get());
+                                output.accept(Items.PRISM_ALLOY_INGOT.get()); output.accept(Items.PRISM_ALLOY_SWORD.get()); output.accept(Items.PRISM_ALLOY_PICKAXE.get()); output.accept(Items.PRISM_ALLOY_AXE.get()); output.accept(Items.PRISM_ALLOY_SHOVEL.get()); output.accept(Items.PRISM_ALLOY_HOE.get()); output.accept(Items.PRISM_ALLOY_HELMET.get()); output.accept(Items.PRISM_ALLOY_CHESTPLATE.get()); output.accept(Items.PRISM_ALLOY_LEGGINGS.get()); output.accept(Items.PRISM_ALLOY_BOOTS.get());
+                                output.accept(Items.AURORA_ALLOY_INGOT.get()); output.accept(Items.AURORA_ALLOY_SWORD.get()); output.accept(Items.AURORA_ALLOY_PICKAXE.get()); output.accept(Items.AURORA_ALLOY_AXE.get()); output.accept(Items.AURORA_ALLOY_SHOVEL.get()); output.accept(Items.AURORA_ALLOY_HOE.get()); output.accept(Items.AURORA_ALLOY_HELMET.get()); output.accept(Items.AURORA_ALLOY_CHESTPLATE.get()); output.accept(Items.AURORA_ALLOY_LEGGINGS.get()); output.accept(Items.AURORA_ALLOY_BOOTS.get());
+                                output.accept(Items.EMBER_ALLOY_INGOT.get()); output.accept(Items.EMBER_ALLOY_SWORD.get()); output.accept(Items.EMBER_ALLOY_PICKAXE.get()); output.accept(Items.EMBER_ALLOY_AXE.get()); output.accept(Items.EMBER_ALLOY_SHOVEL.get()); output.accept(Items.EMBER_ALLOY_HOE.get()); output.accept(Items.EMBER_ALLOY_HELMET.get()); output.accept(Items.EMBER_ALLOY_CHESTPLATE.get()); output.accept(Items.EMBER_ALLOY_LEGGINGS.get()); output.accept(Items.EMBER_ALLOY_BOOTS.get());
+                                output.accept(Items.VOID_ALLOY_INGOT.get()); output.accept(Items.VOID_ALLOY_SWORD.get()); output.accept(Items.VOID_ALLOY_PICKAXE.get()); output.accept(Items.VOID_ALLOY_AXE.get()); output.accept(Items.VOID_ALLOY_SHOVEL.get()); output.accept(Items.VOID_ALLOY_HOE.get()); output.accept(Items.VOID_ALLOY_HELMET.get()); output.accept(Items.VOID_ALLOY_CHESTPLATE.get()); output.accept(Items.VOID_ALLOY_LEGGINGS.get()); output.accept(Items.VOID_ALLOY_BOOTS.get());
+                                output.accept(Items.STELLAR_ALLOY_INGOT.get()); output.accept(Items.STELLAR_ALLOY_SWORD.get()); output.accept(Items.STELLAR_ALLOY_PICKAXE.get()); output.accept(Items.STELLAR_ALLOY_AXE.get()); output.accept(Items.STELLAR_ALLOY_SHOVEL.get()); output.accept(Items.STELLAR_ALLOY_HOE.get()); output.accept(Items.STELLAR_ALLOY_HELMET.get()); output.accept(Items.STELLAR_ALLOY_CHESTPLATE.get()); output.accept(Items.STELLAR_ALLOY_LEGGINGS.get()); output.accept(Items.STELLAR_ALLOY_BOOTS.get());
                                 output.accept(Items.PHOTON_COLLECTOR.get()); output.accept(Items.PHOTON_DECAY_CHAMBER.get()); output.accept(Items.PHOTON_BLASTER_INFUSER.get()); output.accept(Items.PHOTON_CONDENSER.get());
                                 output.accept(Items.GARBAGE_METAL_SWORD.get());
                                 output.accept(Items.GARBAGE_METAL_AXE.get());
@@ -81,6 +87,11 @@ public class CreativeTabs {
                                 output.accept(Items.BATH_POWDER.get());
                                 output.accept(Items.STAR_ORE_BOOK.get());
                                 output.accept(Items.DREAM_BOOK.get());
+                                output.accept(Items.RITUAL_BOOK_TRIAL.get());
+                                output.accept(Items.RITUAL_BOOK_ADVENT.get());
+                                output.accept(Items.RITUAL_BOOK_FIRMAMENT.get());
+                                output.accept(Items.RITUAL_BOOK_MINION.get());
+                                output.accept(Items.RITUAL_BOOK_GMB.get());
                                 output.accept(Items.TOKINO_STAFF_TIER3.get());
                                 output.accept(Items.MUGENKAKU.get());
                                 output.accept(Items.KYOGENKAKU.get());
@@ -253,6 +264,10 @@ public class CreativeTabs {
                                 output.accept(Items.METAL_SCRAP.get());
                                 output.accept(Items.MECHANICAL_DETERMINATION.get());
                                 output.accept(Items.BASIC_PARTS.get());
+                                output.accept(Items.CHAIN_SAW.get());
+                                output.accept(Items.TWILIGHT_PURPLE_DAGGER.get());
+                                output.accept(Items.REINCARNATING_YELLOW_DAGGER.get());
+                                output.accept(Items.TWILIGHT_REVOLVING_MOONLIT_DAGGER.get());
                                 
                                 
                                 
@@ -263,6 +278,8 @@ public class CreativeTabs {
                                 output.accept(Items.POSSIBILITY.get());
                                 output.accept(Items.CHALLENGE.get());
                                 output.accept(Items.GAMING_MASTER_BLADE.get());
+                                output.accept(Items.THE_BLADE_OF_PLAYER.get());
+                                output.accept(Items.BLADE_OF_INFINITY.get());
                                 output.accept(Items.DULAM_CLOCK.get());
                                 output.accept(Items.DREAM.get());
                                 output.accept(Items.INFINITY.get());
@@ -270,8 +287,16 @@ public class CreativeTabs {
                                 output.accept(Items.IMAGINATION.get());
                                 output.accept(Items.TRIAL_HALO.get());
 
-                        
-                               
+                                // ---- 追加工業・装備要素 ----
+                                output.accept(Items.BASIC_GENERATOR.get());
+                                output.accept(Items.UPGRADE_BOARD.get());
+                                output.accept(Items.SPEED_UPGRADE.get());
+                                output.accept(Items.EFFICIENCY_UPGRADE.get());
+                                output.accept(Items.EJECT_UPGRADE.get());
+                                output.accept(Items.RANK_UPGRADE.get());
+                                output.accept(Items.PHOTON_FLIGHT_DEVICE.get());
+                                output.accept(Items.SLUMBER_GENERATOR.get());
+
                             })
                             .build()
             );
@@ -297,6 +322,7 @@ public static final RegistryObject<CreativeModeTab> FORLAISM_DIARY_TAB =
                             output.accept(Items.EXPLORER_DIARY_4.get());
                             output.accept(Items.EXPLORER_DIARY_5.get());
                             output.accept(Items.EXPLORER_DIARY_7.get());
+                            output.accept(Items.TWILIGHT_DIARY.get());
 
                         })
                         .build()

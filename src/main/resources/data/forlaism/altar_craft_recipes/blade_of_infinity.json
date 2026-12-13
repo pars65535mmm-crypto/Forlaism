@@ -1,0 +1,17 @@
+{
+  "_comment": "無限を剣の形に並べて infinity of blade を作る。7x7 shaped。",
+  "type": "shaped",
+  "pattern": [
+    "       ",
+    "   I   ",
+    "   I   ",
+    "   I   ",
+    "   I   ",
+    "  III  ",
+    "   I   "
+  ],
+  "key": {
+    "I": { "item": "forlaism:infinity" }
+  },
+  "result": { "item": "forlaism:blade_of_infinity", "count": 1 }
+}

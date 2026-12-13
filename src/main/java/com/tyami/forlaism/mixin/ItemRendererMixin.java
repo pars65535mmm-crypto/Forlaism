@@ -30,6 +30,14 @@ public abstract class ItemRendererMixin {
     ) {
         if (stack.isEmpty()) return;
 
+        // 遊戯者の剣: 刃そのものに宇宙を宿すシェーダー（背後光ではなく剣の形状メッシュに投影）
+        if (stack.is(Items.THE_BLADE_OF_PLAYER.get())) {
+            com.tyami.forlaism.client.renderer.CosmicBladeRenderer.renderCosmicOverlay(
+                    stack, context, leftHand, poseStack, buffer, combinedLight, combinedOverlay
+            );
+            return;
+        }
+
         // GMB専用シェーダー
         if (stack.is(Items.GAMING_MASTER_BLADE.get())) {
             if (context != ItemDisplayContext.GUI && context != ItemDisplayContext.GROUND) {

@@ -232,7 +232,7 @@ public class SovereignScepterSwordItem
             ItemStack stack
     ) {
 
-        return AnimatedText.of("君主乃笏剣（W.I.P.✧)")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
 
                 // 波
                 .wave(

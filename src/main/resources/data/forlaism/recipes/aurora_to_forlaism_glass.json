@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "GAG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "A": {
+      "item": "forlaism:aurora_alloy_ingot"
+    }
+  },
+  "result": {
+    "item": "forlaism:forlaism_glass",
+    "count": 8
+  }
+}

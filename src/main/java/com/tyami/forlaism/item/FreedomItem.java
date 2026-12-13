@@ -50,7 +50,7 @@ public class FreedomItem extends Item
     // 羽ばたくように、上下にゆったりと大きく揺れる。
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("自由")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 // 羽ばたきのような、ゆったり大きく滑らかな上下動
                 .wave(Waveform.SINE, 5.0F, 0.55F, 0.60F)
                 // 横にもゆっくり流れる
@@ -82,7 +82,7 @@ public class FreedomItem extends Item
 
         // 1行目: 自由の定義
         if (lineIndex == 1) {
-            return AnimatedText.of("自由とは時に残酷なものである。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.1")
                     // 風に舞うように緩やかな波
                     .wave(Waveform.SMOOTHSTEP, 1.5F, 0.25F, 0.40F)
                     .sway(1.0F, 0.15F, 0.30F)
@@ -104,7 +104,7 @@ public class FreedomItem extends Item
 
         // 2行目: 自由枠
         if (lineIndex == 2) {
-            return AnimatedText.of("— 空は、どこまでも広い。")
+            return AnimatedText.translatable(this.getDescriptionId(stack) + ".animated_tooltip.2")
                     .typewriter(2, 20)
                     .gradient(COLOR_DUSK, COLOR_WIND, COLOR_SKY)
                     .gradientSpeed(0.18F)

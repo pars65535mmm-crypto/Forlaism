@@ -24,6 +24,12 @@ public abstract class TrialHaloEntityMixin {
     ) {
         Entity self = (Entity) (Object) this;
 
+        // 【界臨の光輪 発動者の絶対無敵】
+        if (TrialHaloState.isProtectedActivator(self)) {
+            cir.setReturnValue(true);
+            return;
+        }
+
         if (TrialHaloState.isTarget(self)) {
             cir.setReturnValue(false);
         }

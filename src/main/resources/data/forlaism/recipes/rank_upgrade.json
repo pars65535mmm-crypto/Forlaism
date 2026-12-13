@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "ABA",
+    " P "
+  ],
+  "key": {
+    "P": { "item": "forlaism:photon_small_crystal" },
+    "A": { "item": "forlaism:forlaism_concentrated_iron_alloy" },
+    "B": { "item": "forlaism:upgrade_board" }
+  },
+  "result": {
+    "item": "forlaism:rank_upgrade",
+    "count": 1
+  }
+}

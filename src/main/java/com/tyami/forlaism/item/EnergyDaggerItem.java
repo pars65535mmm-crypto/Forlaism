@@ -143,7 +143,7 @@ public class EnergyDaggerItem extends ForalisItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("エネルギーダガー")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 // ゆらゆらと揺れる
                 .wave(2.0F, 0.30F, 0.50F)
                 // エネルギーっぽくシアン〜白〜マゼンタで脈打つ

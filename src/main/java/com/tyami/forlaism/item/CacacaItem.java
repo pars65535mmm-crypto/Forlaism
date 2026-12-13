@@ -77,7 +77,7 @@ public class CacacaItem extends PickaxeItem implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("カッカオカッカオ")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(3.0F, 0.5F, 0.5F)
                 .gradient(0xFF8B4513, 0xFFFFAA00, 0xFFFFFFFF, 0xFF00FFFF)
                 .gradientSpeed(0.8F)

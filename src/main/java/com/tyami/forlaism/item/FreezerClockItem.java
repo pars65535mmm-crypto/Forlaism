@@ -169,7 +169,7 @@ public class FreezerClockItem extends Item implements GeoItem, IAnimatedTextItem
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("回る冷凍時計")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.8F, 0.15F, 0.45F)
                 .gradient(0xFF00FFFF, 0xFFE0FFFF, 0xFF87CEFA, 0xFFFFFFFF)
                 .gradientSpeed(1.5F)

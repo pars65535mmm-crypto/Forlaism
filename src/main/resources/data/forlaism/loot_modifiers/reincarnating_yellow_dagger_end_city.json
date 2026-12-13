@@ -1,0 +1,11 @@
+{
+  "type": "forlaism:add_item",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "#forlaism:end_city_chests"
+    }
+  ],
+  "item": "forlaism:reincarnating_yellow_dagger",
+  "chance": 0.001
+}

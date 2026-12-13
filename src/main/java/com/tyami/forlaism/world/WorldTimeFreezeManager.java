@@ -65,8 +65,9 @@ public final class WorldTimeFreezeManager {
     }
 
     public static void setClientFrozen(boolean frozen) {
+        // サーバー→クライアント同期で、サーバー側のFROZENをクライアントの描画状態で上書きしない。
+        // 特に統合版ではserver/clientが同じJVM・static領域を共有する。
         CLIENT_FROZEN = frozen;
-        FROZEN = frozen;
     }
 
     @SubscribeEvent

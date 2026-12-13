@@ -1,0 +1,10 @@
+{
+  "type": "shapeless",
+  "ingredients": [
+    { "item": "forlaism:hihiirokane", "count": 8 },
+    { "item": "forlaism:ritual_book_firmament", "count": 1 },
+    { "item": "minecraft:nether_star", "count": 2 },
+    { "item": "minecraft:diamond", "count": 8 }
+  ],
+  "result": { "item": "forlaism:ritual_book_gmb", "count": 1 }
+}

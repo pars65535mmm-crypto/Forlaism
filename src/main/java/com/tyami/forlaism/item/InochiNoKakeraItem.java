@@ -26,7 +26,7 @@ public class InochiNoKakeraItem extends Item implements IAnimatedTextItem {
 
     @Override
     public AnimatedText createAnimatedName(ItemStack stack) {
-        return AnimatedText.of("イノチノカケラ")
+        return AnimatedText.translatable(this.getDescriptionId(stack))
                 .wave(2.0F, 0.25F, 0.40F)
                 .gradient(0xFF660000, 0xFFFF2222, 0xFFFFAAAA)
                 .gradientSpeed(0.6F)
