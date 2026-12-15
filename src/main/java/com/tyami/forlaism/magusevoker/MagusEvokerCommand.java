@@ -59,9 +59,9 @@ public final class MagusEvokerCommand {
         double z = player.getZ() + horiz.z * 4.0D;
         float yaw = (player.getYRot() + 180.0F) % 360.0F;
 
-        MagusEvokerState state = MagusEvokerManager.spawn(level, x, y, z, yaw);
+        java.util.UUID id = ApostasiaRuntime.spawn(level, x, y, z, yaw);
         src.sendSuccess(
-                () -> Component.literal("§d" + MagusEvokerState.BOSS_NAME_FORM1 + " §fを召喚した (HP: 256 / ID: " + state.id.toString().substring(0, 8) + ")"),
+                () -> Component.literal("§d" + MagusEvokerState.BOSS_NAME_FORM1 + " §fを召喚した (HP: 256 / ID: " + id.toString().substring(0, 8) + ")"),
                 true
         );
         return 1;
@@ -69,7 +69,7 @@ public final class MagusEvokerCommand {
 
     private static int clear(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
-        int count = MagusEvokerManager.clearAll(src.getServer());
+        int count = ApostasiaRuntime.clearAll(src.getServer());
         src.sendSuccess(
                 () -> Component.literal("§7" + MagusEvokerState.BOSS_NAME_FORM1 + " を " + count + " 体消去した。"),
                 true

@@ -27,7 +27,7 @@ public class MagusAttackPacket {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player != null) {
-                MagusEvokerManager.handlePlayerAttack(player, bossId);
+                ApostasiaRuntime.handlePlayerAttack(player, bossId);
             }
         });
         ctx.get().setPacketHandled(true);

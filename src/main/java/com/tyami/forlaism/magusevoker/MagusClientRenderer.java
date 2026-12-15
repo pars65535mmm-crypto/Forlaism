@@ -91,11 +91,21 @@ public final class MagusClientRenderer {
         }
     }
 
+    /** 今いるディメンションのボスだけを描画対象にする（移動直後の古い状態対策）。 */
+    private static List<MagusClientState.ClientBoss> visibleBosses() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return List.of();
+        String dim = mc.level.dimension().location().toString();
+        return MagusClientState.getBosses().stream()
+                .filter(b -> b.dimension.equals(dim))
+                .toList();
+    }
+
     /**
      * 画面上部中央に WaveTextLib を使ったボスバーを描画する。
      */
     public static void renderBossBarHud(GuiGraphics graphics) {
-        List<MagusClientState.ClientBoss> bosses = MagusClientState.getBosses();
+        List<MagusClientState.ClientBoss> bosses = visibleBosses();
         if (bosses.isEmpty()) return;
 
         int screenW = graphics.guiWidth();
@@ -185,7 +195,7 @@ public final class MagusClientRenderer {
     }
 
     public static void render(PoseStack poseStack, float partialTick, Camera camera) {
-        List<MagusClientState.ClientBoss> bosses = MagusClientState.getBosses();
+        List<MagusClientState.ClientBoss> bosses = visibleBosses();
         List<MagusClientState.LightningEffect> lightnings = MagusClientState.getLightnings();
         if (bosses.isEmpty() && lightnings.isEmpty()) return;
 

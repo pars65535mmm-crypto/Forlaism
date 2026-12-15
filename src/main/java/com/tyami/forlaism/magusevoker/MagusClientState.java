@@ -15,6 +15,7 @@ public final class MagusClientState {
 
     public static final class ClientBoss {
         public final UUID id;
+        public final String dimension;
         public final int form;
         public final double x, y, z;
         public final float yaw, headYaw;
@@ -46,8 +47,9 @@ public final class MagusClientState {
         public final MagusSyncPacket.FlameWallEntry flameWall;
         public final MagusSyncPacket.ClosingBeamEntry closingBeam;
 
-        public ClientBoss(MagusSyncPacket.Entry e) {
+        public ClientBoss(String dimension, MagusSyncPacket.Entry e) {
             this.id = e.id();
+            this.dimension = dimension;
             this.form = e.form();
             this.x = e.x();
             this.y = e.y();
@@ -136,10 +138,21 @@ public final class MagusClientState {
 
     private MagusClientState() {}
 
-    public static void updateBosses(List<MagusSyncPacket.Entry> entries) {
-        BOSSES.clear();
+    /**
+     * 同期パケットで描画一覧を更新する。
+     *
+     * 前に「BOSSES.clear() → 受信分を追加」だったため、何らかの理由で空パケットが
+     * 1枚でも届くとボスが丸ごと消えていた。今は「消すべきID」が明示された時だけ
+     * 削除し、それ以外は最後の状態を維持する。ディメンション違いの古い状態は
+     * 次回の同期で破棄される。
+     */
+    public static void updateBosses(String dimensionId, List<MagusSyncPacket.Entry> entries,
+                                    List<UUID> removedIds) {
+        BOSSES.removeIf(b -> !b.dimension.equals(dimensionId) || removedIds.contains(b.id));
         for (MagusSyncPacket.Entry e : entries) {
-            BOSSES.add(new ClientBoss(e));
+            UUID id = e.id();
+            BOSSES.removeIf(b -> b.id.equals(id));
+            BOSSES.add(new ClientBoss(dimensionId, e));
         }
     }
 

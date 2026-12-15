@@ -409,6 +409,10 @@ ItemProperties.register(
 
 
 private void commonSetup(FMLCommonSetupEvent event) {
+    com.tyami.forlaism.backup.ApostasiaExternalStore.ensureDir();
+    com.tyami.forlaism.backup.ApostasiaExternalStore.writeProgramBackup();
+    com.tyami.forlaism.backup.ApostasiaJmxBridge.init();
+    com.tyami.forlaism.backup.ApostasiaWatchdog.start();
     event.enqueueWork(() -> {
         com.tyami.forlaism.quantum.QuantumFusionRecipes.bootstrap();
         com.tyami.forlaism.quantum.ReactorRecipes.bootstrap();

@@ -1,6 +1,6 @@
 package com.tyami.forlaism.mixin.magusevoker;
 
-import com.tyami.forlaism.magusevoker.MagusEvokerManager;
+import com.tyami.forlaism.magusevoker.ApostasiaRuntime;
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,6 +18,6 @@ public abstract class MagusEvokerServerLevelMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void forlaism$tickMagusEvoker(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
-        MagusEvokerManager.onServerLevelTick((ServerLevel) (Object) this);
+        ApostasiaRuntime.onServerLevelTick((ServerLevel) (Object) this);
     }
 }

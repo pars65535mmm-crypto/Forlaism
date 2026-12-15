@@ -61,13 +61,27 @@ public class MagusSyncPacket {
             ClosingBeamEntry closingBeam
     ) {}
 
+    /** このパケットが対象とするディメンション（文字列ID）。 */
+    private final String dimensionId;
+
     private final List<Entry> entries;
 
-    public MagusSyncPacket(List<Entry> entries) {
+    /** 明示的に削除されたボスID。空パケットでもこれだけで消す。 */
+    private final List<UUID> removedIds;
+
+    public MagusSyncPacket(String dimensionId, List<Entry> entries, List<UUID> removedIds) {
+        this.dimensionId = dimensionId;
         this.entries = entries;
+        this.removedIds = removedIds;
     }
 
     public MagusSyncPacket(FriendlyByteBuf buf) {
+        this.dimensionId = buf.readUtf();
+        int removedCount = buf.readVarInt();
+        this.removedIds = new ArrayList<>(removedCount);
+        for (int i = 0; i < removedCount; i++) {
+            this.removedIds.add(buf.readUUID());
+        }
         int size = buf.readVarInt();
         this.entries = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
@@ -169,6 +183,11 @@ public class MagusSyncPacket {
     }
 
     public void encode(FriendlyByteBuf buf) {
+        buf.writeUtf(dimensionId);
+        buf.writeVarInt(removedIds.size());
+        for (UUID id : removedIds) {
+            buf.writeUUID(id);
+        }
         buf.writeVarInt(entries.size());
         for (Entry e : entries) {
             buf.writeUUID(e.id());
@@ -288,7 +307,8 @@ public class MagusSyncPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MagusClientState.updateBosses(entries))
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                        MagusClientState.updateBosses(dimensionId, entries, removedIds))
         );
         ctx.get().setPacketHandled(true);
     }

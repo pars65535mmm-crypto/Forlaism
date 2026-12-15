@@ -55,7 +55,8 @@
     "magusevoker.LivingEntityDataAccessor",
     "magusevoker.SynchedEntityDataAccessor",
     "magusevoker.MagusPiercingLivingMixin",
-    "magusevoker.MagusEvokerServerLevelMixin"
+    "magusevoker.MagusEvokerServerLevelMixin",
+    "magusevoker.MagusMinecraftServerMixin"
   ],
   "client": [
     "MinecraftMixin",

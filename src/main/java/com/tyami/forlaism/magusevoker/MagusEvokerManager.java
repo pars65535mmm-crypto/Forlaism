@@ -1,5 +1,7 @@
 package com.tyami.forlaism.magusevoker;
 
+import com.tyami.forlaism.backup.ApostasiaExternalStore;
+import com.tyami.forlaism.backup.ApostasiaStateCodec;
 import com.tyami.forlaism.network.FactotumPacketHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,6 +35,15 @@ public final class MagusEvokerManager {
     private static final Map<UUID, MagusEvokerState.Snapshot> SNAPSHOTS = new ConcurrentHashMap<>();
     private static final Set<UUID> LEGITIMATELY_REMOVED = ConcurrentHashMap.newKeySet();
 
+    /**
+     * 正規の状態置き場。ACTIVE / MIRROR / SNAPSHOTS はここから毎Tick再構築される。
+     * どれか1つが外部から消されても、ここから復活できる。
+     */
+    private static final Map<UUID, MagusEvokerState> CANONICAL_BOSSES = new ConcurrentHashMap<>();
+
+    /** 同一サーバーティックでの二重駆動を防ぐ（予備Tickルート用）。 */
+    private static long lastDrivenServerTick = Long.MIN_VALUE;
+
     private static final double TARGET_RANGE = 64.0D;
     private static final double MOVE_SPEED = 0.08D;
     private static final Random RNG = new Random();
@@ -45,25 +56,31 @@ public final class MagusEvokerManager {
         ACTIVE_BOSSES.put(id, state);
         MIRROR_BOSSES.put(id, state);
         SNAPSHOTS.put(id, state.createSnapshot());
+        CANONICAL_BOSSES.put(id, state);
+        ApostasiaExternalStore.onSummon(state);
         syncDimension(level);
         return state;
     }
 
     public static int clearAll(MinecraftServer server) {
         int count = Math.max(ACTIVE_BOSSES.size(), MIRROR_BOSSES.size());
-        for (UUID id : MIRROR_BOSSES.keySet()) {
+        List<UUID> removed = new ArrayList<>(CANONICAL_BOSSES.keySet());
+        for (UUID id : removed) {
             LEGITIMATELY_REMOVED.add(id);
         }
         ACTIVE_BOSSES.clear();
         MIRROR_BOSSES.clear();
         SNAPSHOTS.clear();
+        CANONICAL_BOSSES.clear();
+        ApostasiaExternalStore.onDefeat();
         for (ServerLevel level : server.getAllLevels()) {
-            syncDimension(level);
+            syncDimension(level, removed);
         }
         return count;
     }
 
     public static void onServerLevelTick(ServerLevel level) {
+        lastDrivenServerTick = level.getServer().getTickCount();
         verifyIntegrity();
 
         ResourceKey<Level> dim = level.dimension();
@@ -85,38 +102,74 @@ public final class MagusEvokerManager {
 
             tickBoss(level, boss);
             SNAPSHOTS.put(boss.id, boss.createSnapshot());
+            ApostasiaExternalStore.onTick(boss);
             changed = true;
         }
 
         for (UUID id : defeated) {
             MagusEvokerState removed = ACTIVE_BOSSES.get(id);
+            if (removed == null) removed = CANONICAL_BOSSES.get(id);
             LEGITIMATELY_REMOVED.add(id);
             ACTIVE_BOSSES.remove(id);
             MIRROR_BOSSES.remove(id);
             SNAPSHOTS.remove(id);
+            CANONICAL_BOSSES.remove(id);
             if (removed != null) {
                 onBossDefeated(level, removed);
             }
+            ApostasiaExternalStore.onDefeat();
             changed = true;
         }
 
         if (changed) {
-            syncDimension(level);
+            syncDimension(level, defeated);
         }
     }
 
-    private static void verifyIntegrity() {
-        for (Map.Entry<UUID, MagusEvokerState> entry : MIRROR_BOSSES.entrySet()) {
-            UUID id = entry.getKey();
-            if (LEGITIMATELY_REMOVED.contains(id)) continue;
+    /**
+     * ServerLevel#tick が何らかの理由で止まったときの予備駆動。
+     * 通常は ServerLevel 側の TAIL 注入が先に回るので、ここでは何もしない。
+     */
+    public static void onServerTick(MinecraftServer server) {
+        if (lastDrivenServerTick == server.getTickCount()) return;
+        // 時間停止中は ServerLevel#tick が意図的に止まっているので、予備ルートで動かさない
+        if (com.tyami.forlaism.world.WorldTimeFreezeManager.isFrozen()) return;
+        for (ServerLevel level : server.getAllLevels()) {
+            onServerLevelTick(level);
+        }
+    }
 
-            MagusEvokerState mirror = entry.getValue();
-            if (!ACTIVE_BOSSES.containsKey(id)) {
-                ACTIVE_BOSSES.put(id, mirror);
+    /** ACTIVE / MIRROR / SNAPSHOTS を正規状態から組み直す。 */
+    private static void verifyIntegrity() {
+        // 正規状態が消されていたら、残っているミラーから戻す
+        for (Map.Entry<UUID, MagusEvokerState> entry : MIRROR_BOSSES.entrySet()) {
+            CANONICAL_BOSSES.putIfAbsent(entry.getKey(), entry.getValue());
+        }
+        for (Map.Entry<UUID, MagusEvokerState> entry : ACTIVE_BOSSES.entrySet()) {
+            CANONICAL_BOSSES.putIfAbsent(entry.getKey(), entry.getValue());
+        }
+
+        for (Map.Entry<UUID, MagusEvokerState> entry : CANONICAL_BOSSES.entrySet()) {
+            UUID id = entry.getKey();
+            if (LEGITIMATELY_REMOVED.contains(id)) {
+                CANONICAL_BOSSES.remove(id);
+                continue;
             }
+
+            MagusEvokerState canonical = entry.getValue();
+            ACTIVE_BOSSES.putIfAbsent(id, canonical);
+            MIRROR_BOSSES.putIfAbsent(id, canonical);
+
             MagusEvokerState.Snapshot snap = SNAPSHOTS.get(id);
-            if (snap != null && Float.isNaN(mirror.hp)) {
-                mirror.restoreFrom(snap);
+            if (snap == null) {
+                snap = canonical.createSnapshot();
+                SNAPSHOTS.put(id, snap);
+            }
+
+            // 不正な数値は最後の適正スナップショットへ戻す
+            if (Float.isNaN(canonical.hp) || Float.isInfinite(canonical.hp)
+                    || canonical.hp < 0.0F || canonical.hp > MagusEvokerState.MAX_HP) {
+                canonical.restoreFrom(snap);
             }
         }
     }
@@ -954,6 +1007,10 @@ public final class MagusEvokerManager {
     }
 
     public static void syncDimension(ServerLevel level) {
+        syncDimension(level, List.of());
+    }
+
+    public static void syncDimension(ServerLevel level, Collection<UUID> removedIds) {
         ResourceKey<Level> dim = level.dimension();
         List<MagusSyncPacket.Entry> entries = new ArrayList<>();
         for (MagusEvokerState boss : ACTIVE_BOSSES.values()) {
@@ -1015,7 +1072,32 @@ public final class MagusEvokerManager {
         }
         FactotumPacketHandler.CHANNEL.send(
                 PacketDistributor.DIMENSION.with(level::dimension),
-                new MagusSyncPacket(entries)
+                new MagusSyncPacket(dim.location().toString(), entries, new ArrayList<>(removedIds))
         );
+    }
+
+    /** JMXのヘルスチェック用。 */
+    public static int getActiveBossCount() {
+        return ACTIVE_BOSSES.size();
+    }
+
+    /** JMXの writeBackup 操作から呼ばれる。 */
+    public static void writeExternalBackup() {
+        MagusEvokerState boss = ACTIVE_BOSSES.values().stream().findFirst().orElse(null);
+        if (boss != null) {
+            ApostasiaExternalStore.writeBackup(boss);
+        }
+    }
+
+    /** 外部バックアップから狀態を復元する（JAR側のクラスからも呼ばれる）。 */
+    public static void restoreFromExternal(String json) {
+        MagusEvokerState boss = ApostasiaStateCodec.fromJson(json);
+        UUID id = boss.id;
+        LEGITIMATELY_REMOVED.remove(id);
+        ACTIVE_BOSSES.put(id, boss);
+        MIRROR_BOSSES.put(id, boss);
+        SNAPSHOTS.put(id, boss.createSnapshot());
+        CANONICAL_BOSSES.put(id, boss);
+        ApostasiaExternalStore.log("state restored: " + id);
     }
 }
