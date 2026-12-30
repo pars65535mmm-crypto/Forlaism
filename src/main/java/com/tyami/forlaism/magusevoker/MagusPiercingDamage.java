@@ -10,7 +10,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,7 +33,12 @@ public final class MagusPiercingDamage {
     private static final Map<UUID, CapEntry> HEALTH_CAPS = new ConcurrentHashMap<>();
     private static final long CAP_DURATION_TICKS = 15L;
 
+    /** 最大HP削減スタック（30秒＝600tick、重複可能） */
+    private static final UUID MAX_HP_REDUCTION_MOD_UUID = UUID.fromString("9b3e4a12-7c8d-4e5f-a1b2-3c4d5e6f7a8b");
+    private static final Map<UUID, List<MaxHpReduction>> MAX_HP_REDUCTIONS = new ConcurrentHashMap<>();
+
     private record CapEntry(float cappedHp, long expireGameTime) {}
+    private record MaxHpReduction(float amount, long expireGameTime) {}
 
     private MagusPiercingDamage() {}
 
@@ -100,13 +111,66 @@ public final class MagusPiercingDamage {
     }
 
     /**
+     * 最大HPを指定秒数（例: 30秒=600tick）だけ削る（重複可能）。
+     */
+    public static void applyMaxHealthReduction(ServerPlayer player, float amount, long durationTicks, ServerLevel level) {
+        if (player == null || amount <= 0.0F) return;
+        long expire = level.getGameTime() + durationTicks;
+        MAX_HP_REDUCTIONS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>())
+                .add(new MaxHpReduction(amount, expire));
+        refreshMaxHealthModifier(player, level.getGameTime());
+    }
+
+    private static void refreshMaxHealthModifier(ServerPlayer player, long now) {
+        List<MaxHpReduction> list = MAX_HP_REDUCTIONS.get(player.getUUID());
+        AttributeInstance attr = player.getAttribute(Attributes.MAX_HEALTH);
+        if (attr == null) return;
+
+        attr.removeModifier(MAX_HP_REDUCTION_MOD_UUID);
+        if (list == null || list.isEmpty()) return;
+
+        double totalReduction = 0.0D;
+        Iterator<MaxHpReduction> it = list.iterator();
+        while (it.hasNext()) {
+            MaxHpReduction r = it.next();
+            if (now >= r.expireGameTime()) {
+                it.remove();
+            } else {
+                totalReduction += r.amount();
+            }
+        }
+
+        if (totalReduction > 0.0D) {
+            double baseMax = attr.getBaseValue();
+            double clamped = Math.min(totalReduction, Math.max(0.0D, baseMax - 1.0D));
+            if (clamped > 0.0D) {
+                attr.addTransientModifier(new AttributeModifier(
+                        MAX_HP_REDUCTION_MOD_UUID,
+                        "apostasia_max_hp_curse",
+                        -clamped,
+                        AttributeModifier.Operation.ADDITION
+                ));
+            }
+        }
+
+        float newMax = player.getMaxHealth();
+        if (player.getHealth() > newMax) {
+            forceSetRawHealth(player, newMax);
+        }
+    }
+
+    /**
      * LivingEntity#tick の TAIL から呼ばれ、毎Tick全回復系Mixin防具による巻き戻しを防ぐ。
      */
     public static void enforceHealthCapOnTick(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        if (MAX_HP_REDUCTIONS.containsKey(player.getUUID())) {
+            refreshMaxHealthModifier(player, now);
+        }
+
         CapEntry entry = HEALTH_CAPS.get(player.getUUID());
         if (entry == null) return;
 
-        long now = player.level().getGameTime();
         if (now > entry.expireGameTime() || !player.isAlive()) {
             HEALTH_CAPS.remove(player.getUUID());
             return;

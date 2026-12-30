@@ -74,7 +74,8 @@
     "gmb.EntityRenderDispatcherGMBEraseMixin",
     "magusevoker.MagusMinecraftAttackMixin",
     "magusevoker.MagusLevelRenderMixin",
-    "magusevoker.MagusGuiMixin"
+    "magusevoker.MagusGuiMixin",
+    "magusevoker.MagusCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1

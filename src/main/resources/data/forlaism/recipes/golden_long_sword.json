@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  G",
+    " G ",
+    "S  "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:golden_ingot"
+    },
+    "S": {
+      "item": "minecraft:golden_sword"
+    }
+  },
+  "result": {
+    "item": "forlaism:golden_long_sword"
+  }
+}

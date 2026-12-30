@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import com.tyami.watelib.text.AnimatedText;
 import net.minecraft.client.Camera;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.BookModel;
@@ -43,6 +44,9 @@ public final class MagusClientRenderer {
             new ResourceLocation("minecraft", "textures/entity/enchanting_table_book.png");
 
     private static final ItemStack AXE_STACK = new ItemStack(Items.NETHERITE_AXE);
+    private static final ItemStack SWORD_STACK = new ItemStack(Items.NETHERITE_SWORD);
+    private static final ItemStack BOOK_ITEM_STACK = new ItemStack(Items.ENCHANTED_BOOK);
+    private static final ItemStack BOW_STACK = new ItemStack(Items.BOW);
     private static final ItemStack FIREBALL_STACK = new ItemStack(Items.FIRE_CHARGE);
     private static final ItemStack SKULL_STACK = new ItemStack(Items.WITHER_SKELETON_SKULL);
     private static final ItemStack ARROW_STACK = new ItemStack(Items.ARROW);
@@ -55,6 +59,16 @@ public final class MagusClientRenderer {
     private static final AnimatedText TITLE_FORM2 = AnimatedText.of(MagusEvokerState.BOSS_NAME_FORM2)
             .dynamicGradient(1.0F, 0.22F, 0x1A0000, 0xBB0000, 0xFFD966, 0xFFFFFF, 0xFFD966, 0xBB0000)
             .wave(1.1F, 2.6F, 0.28F);
+
+    private static final AnimatedText TITLE_FORM3 = AnimatedText.of(MagusEvokerState.BOSS_NAME_FORM3)
+            .dynamicGradient(1.15F, 0.24F, 0x100018, 0x880022, 0xFFD966, 0xFFFFFF, 0xFFD966, 0x440066)
+            .wave(1.2F, 2.8F, 0.30F);
+
+    private static final AnimatedText TITLE_FORM4 = AnimatedText.of(MagusEvokerState.BOSS_NAME_FORM4)
+            .dynamicGradient(0.75F, 0.20F, 0x222222, 0xFFFFFF, 0xFFE699, 0xCC4444, 0xFFFFFF, 0x111111)
+            .wave(0.8F, 2.0F, 0.22F);
+
+    private static CameraType savedCameraType = null;
 
     private static ModelPart evokerRoot;
     private static ModelPart evokerHead;
@@ -106,6 +120,21 @@ public final class MagusClientRenderer {
      */
     public static void renderBossBarHud(GuiGraphics graphics) {
         List<MagusClientState.ClientBoss> bosses = visibleBosses();
+        Minecraft mc = Minecraft.getInstance();
+
+        boolean shouldForceThird = bosses.stream().anyMatch(b -> b.forceThirdPerson);
+        if (shouldForceThird) {
+            if (savedCameraType == null) {
+                savedCameraType = mc.options.getCameraType();
+            }
+            if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+        } else if (savedCameraType != null) {
+            mc.options.setCameraType(savedCameraType);
+            savedCameraType = null;
+        }
+
         if (bosses.isEmpty()) return;
 
         int screenW = graphics.guiWidth();
@@ -120,7 +149,8 @@ public final class MagusClientRenderer {
         int yOffset = 14;
 
         for (MagusClientState.ClientBoss boss : bosses) {
-            AnimatedText title = boss.form >= 2 ? TITLE_FORM2 : TITLE_FORM1;
+            AnimatedText title = boss.form >= 4 ? TITLE_FORM4
+                    : (boss.form >= 3 ? TITLE_FORM3 : (boss.form >= 2 ? TITLE_FORM2 : TITLE_FORM1));
             int textW = title.getWidth();
             int textX = (screenW - textW) / 2;
 
@@ -145,14 +175,21 @@ public final class MagusClientRenderer {
                         0xFF2B0000, 0xFFB01818, 0xFFFFD966, 0xFFFFFFFF);
             }
 
-            // 仮想HPバリアが展開されている場合は上に重ねて表示
-            if (boss.virtualShieldHp > 0.0F) {
+            // 仮想HPバリアまたは無限バリア表示
+            if (boss.isInfiniteBarrier) {
+                graphics.fill(barX, barY, barX + barW, barY + barH, 0xCCEEEEEE);
+                String infText = "§f§l[HPバリア: ∞ (耐久)]";
+                int iw = Minecraft.getInstance().font.width(infText);
+                graphics.drawString(Minecraft.getInstance().font, infText,
+                        (screenW - iw) / 2, barY + 10, 0xFFFFFF, true);
+                yOffset += 38;
+            } else if (boss.virtualShieldHp > 0.0F) {
                 float shieldRatio = Mth.clamp(boss.virtualShieldHp / 120.0F, 0.0F, 1.0F);
                 int shieldW = Math.round(barW * shieldRatio);
                 graphics.fill(barX, barY, barX + shieldW, barY + 3, 0xEE99FFFF);
             }
 
-            if (boss.isShielded) {
+            if (!boss.isInfiniteBarrier && boss.isShielded) {
                 String shieldLabel = boss.virtualShieldHp > 0.0F
                         ? String.format("§b[無敵結界 / 仮想バリア %.0f]", boss.virtualShieldHp)
                         : "§b[無敵結界展開中]";
@@ -160,7 +197,7 @@ public final class MagusClientRenderer {
                 graphics.drawString(Minecraft.getInstance().font, shieldLabel,
                         (screenW - sw) / 2, barY + 10, 0x99FFFF, true);
                 yOffset += 38;
-            } else {
+            } else if (!boss.isInfiniteBarrier) {
                 yOffset += 28;
             }
         }
@@ -209,6 +246,9 @@ public final class MagusClientRenderer {
 
         for (MagusClientState.ClientBoss boss : bosses) {
             renderBossModel(mc, poseStack, bufferSource, camPos, boss, partialTick);
+            for (MagusSyncPacket.AfterimageEntry after : boss.afterimages) {
+                renderAfterimage(mc, poseStack, bufferSource, camPos, after);
+            }
             if (boss.showGiantBook) {
                 renderGiantBook(poseStack, bufferSource, camPos, boss, timeSec);
             }
@@ -223,6 +263,18 @@ public final class MagusClientRenderer {
             }
             if (boss.showBackMagicCircles) {
                 renderBackMagicCircles(poseStack, camPos, boss, timeSec);
+            }
+            if (boss.circle4Mask != 0) {
+                render4DirectionCircles(poseStack, camPos, boss, timeSec);
+            }
+            if (boss.showGiantLaser) {
+                renderGiantLaser(poseStack, camPos, boss, timeSec);
+            }
+            if (!boss.slashLines.isEmpty()) {
+                renderSlashLines(poseStack, camPos, boss, timeSec);
+            }
+            if (!boss.dashTrails.isEmpty()) {
+                renderDashTrails(poseStack, camPos, boss, timeSec);
             }
             if (boss.showSkyMagicCircle) {
                 renderHorizontalMagicCircle(poseStack, camPos,
@@ -254,11 +306,18 @@ public final class MagusClientRenderer {
             }
             for (MagusSyncPacket.ProjectileEntry proj : boss.projectiles) {
                 if (proj.kind() == MagusEvokerState.ProjectileKind.BEAM
-                        || proj.kind() == MagusEvokerState.ProjectileKind.FIRE_BEAM) {
+                        || proj.kind() == MagusEvokerState.ProjectileKind.FIRE_BEAM
+                        || proj.kind() == MagusEvokerState.ProjectileKind.BLACK_BEAM) {
                     renderBeam(poseStack, camPos, proj, timeSec,
-                            proj.kind() == MagusEvokerState.ProjectileKind.FIRE_BEAM);
+                            proj.kind() == MagusEvokerState.ProjectileKind.FIRE_BEAM,
+                            proj.kind() == MagusEvokerState.ProjectileKind.BLACK_BEAM);
                 } else if (proj.kind() == MagusEvokerState.ProjectileKind.BOOK_LASER) {
                     renderBookLaser(poseStack, camPos, proj, timeSec);
+                } else if (proj.kind() == MagusEvokerState.ProjectileKind.STAR_ORB) {
+                    renderStarBeam(poseStack, camPos, proj, timeSec);
+                } else if (proj.kind() == MagusEvokerState.ProjectileKind.BLACK_X_SLASH
+                        || proj.kind() == MagusEvokerState.ProjectileKind.BLACK_WAVE) {
+                    renderBlackSlashProjectile(poseStack, camPos, proj, timeSec);
                 }
             }
         }
@@ -301,7 +360,7 @@ public final class MagusClientRenderer {
         witchHat.render(poseStack, hatConsumer, packedLight, overlay, r, g, b, 1.0F);
         poseStack.popPose();
 
-        if (boss.hasRightHandAxe || boss.hasGiantAxe) {
+        if (boss.hasRightHandAxe || boss.hasGiantAxe || boss.hasRedAxe || boss.hasBow) {
             poseStack.pushPose();
             evokerRightArm.translateAndRotate(poseStack);
             if (boss.hasGiantAxe) {
@@ -310,13 +369,43 @@ public final class MagusClientRenderer {
                 poseStack.mulPose(Axis.XP.rotationDegrees(-140.0F + swing * 170.0F));
                 poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
                 poseStack.scale(3.4F, 3.4F, 3.4F);
+                mc.getItemRenderer().renderStatic(AXE_STACK, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        packedLight, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, mc.level, 0);
+            } else if (boss.hasBow) {
+                poseStack.translate(-0.08D, 0.65D, -0.15D);
+                poseStack.mulPose(Axis.XP.rotationDegrees(-115.0F));
+                poseStack.scale(1.15F, 1.15F, 1.15F);
+                mc.getItemRenderer().renderStatic(BOW_STACK, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        packedLight, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, mc.level, 0);
             } else {
                 poseStack.translate(-0.08D, 0.65D, -0.15D);
                 poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
                 poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-                poseStack.scale(1.1F, 1.1F, 1.1F);
+                float s = boss.hasRedAxe ? 1.5F : 1.1F;
+                poseStack.scale(s, s, s);
+                mc.getItemRenderer().renderStatic(AXE_STACK, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        packedLight, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, mc.level, 0);
             }
-            mc.getItemRenderer().renderStatic(AXE_STACK, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+            poseStack.popPose();
+        }
+
+        if (boss.hasDualSwords || boss.hasRightSwordLeftBook) {
+            poseStack.pushPose();
+            evokerRightArm.translateAndRotate(poseStack);
+            poseStack.translate(-0.08D, 0.65D, -0.15D);
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            mc.getItemRenderer().renderStatic(SWORD_STACK, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                    packedLight, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, mc.level, 0);
+            poseStack.popPose();
+
+            poseStack.pushPose();
+            evokerLeftArm.translateAndRotate(poseStack);
+            poseStack.translate(0.08D, 0.65D, -0.15D);
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            ItemStack leftItem = boss.hasRightSwordLeftBook ? BOOK_ITEM_STACK : SWORD_STACK;
+            mc.getItemRenderer().renderStatic(leftItem, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,
                     packedLight, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, mc.level, 0);
             poseStack.popPose();
         }
@@ -358,7 +447,7 @@ public final class MagusClientRenderer {
             evokerLeftArm.zRot = -2.3561945F;
             evokerRightArm.yRot = 0.0F;
             evokerLeftArm.yRot = 0.0F;
-        } else if (boss.hasRightHandAxe) {
+        } else if (boss.hasRightHandAxe || boss.hasRedAxe || boss.hasDualSwords || boss.hasRightSwordLeftBook || boss.hasBow) {
             evokerArms.visible = false;
             evokerLeftArm.visible = true;
             evokerRightArm.visible = true;
@@ -366,9 +455,9 @@ public final class MagusClientRenderer {
             evokerRightArm.x = -5.0F;
             evokerLeftArm.z = 0.0F;
             evokerLeftArm.x = 5.0F;
-            evokerRightArm.xRot = -0.8F;
+            evokerRightArm.xRot = boss.hasBow ? -1.45F : -0.8F;
             evokerRightArm.zRot = 0.1F;
-            evokerLeftArm.xRot = 0.0F;
+            evokerLeftArm.xRot = (boss.hasDualSwords || boss.hasRightSwordLeftBook) ? -0.8F : 0.0F;
             evokerLeftArm.zRot = -0.1F;
         } else {
             evokerArms.visible = true;
@@ -436,6 +525,48 @@ public final class MagusClientRenderer {
         poseStack.popPose();
     }
 
+    private static void renderStarBeam(PoseStack poseStack, Vec3 camPos,
+                                       MagusSyncPacket.ProjectileEntry proj, float timeSec) {
+        if (MagusShaders.getChaosBeamShader() == null) return;
+
+        poseStack.pushPose();
+        poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
+
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(MagusShaders::getChaosBeamShader);
+        MagusShaders.applyChaosUniforms(timeSec * 2.5F, 1.0F);
+
+        Matrix4f mat = poseStack.last().pose();
+        Tesselator tess = Tesselator.getInstance();
+        BufferBuilder buf = tess.getBuilder();
+        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
+
+        float ex = (float) proj.x(), ey = (float) proj.y(), ez = (float) proj.z();
+        float sx = (float) (proj.x() - proj.vx() * 4.5D);
+        float sy = (float) (proj.y() - proj.vy() * 4.5D);
+        float sz = (float) (proj.z() - proj.vz() * 4.5D);
+        float w = 0.18F;
+
+        buf.vertex(mat, sx - w, sy, sz).color(1, 1, 1, 1).uv(0, 0).endVertex();
+        buf.vertex(mat, sx + w, sy, sz).color(1, 1, 1, 1).uv(1, 0).endVertex();
+        buf.vertex(mat, ex + w, ey, ez).color(1, 1, 1, 1).uv(1, 1).endVertex();
+        buf.vertex(mat, ex - w, ey, ez).color(1, 1, 1, 1).uv(0, 1).endVertex();
+
+        buf.vertex(mat, sx, sy - w, sz).color(1, 1, 1, 1).uv(0, 0).endVertex();
+        buf.vertex(mat, sx, sy + w, sz).color(1, 1, 1, 1).uv(1, 0).endVertex();
+        buf.vertex(mat, ex, ey + w, ez).color(1, 1, 1, 1).uv(1, 1).endVertex();
+        buf.vertex(mat, ex, ey - w, ez).color(1, 1, 1, 1).uv(0, 1).endVertex();
+
+        tess.end();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.disableBlend();
+        poseStack.popPose();
+    }
+
     private static void renderFangs(Minecraft mc, PoseStack poseStack, MultiBufferSource bufferSource,
                                     Vec3 camPos, MagusClientState.ClientBoss boss) {
         if (boss.fangs.isEmpty() || fangsRoot == null) return;
@@ -462,7 +593,11 @@ public final class MagusClientRenderer {
         for (MagusSyncPacket.ProjectileEntry proj : boss.projectiles) {
             if (proj.kind() == MagusEvokerState.ProjectileKind.BEAM
                     || proj.kind() == MagusEvokerState.ProjectileKind.FIRE_BEAM
-                    || proj.kind() == MagusEvokerState.ProjectileKind.BOOK_LASER) continue;
+                    || proj.kind() == MagusEvokerState.ProjectileKind.BLACK_BEAM
+                    || proj.kind() == MagusEvokerState.ProjectileKind.BOOK_LASER
+                    || proj.kind() == MagusEvokerState.ProjectileKind.STAR_ORB
+                    || proj.kind() == MagusEvokerState.ProjectileKind.BLACK_X_SLASH
+                    || proj.kind() == MagusEvokerState.ProjectileKind.BLACK_WAVE) continue;
 
             poseStack.pushPose();
             poseStack.translate(proj.x() - camPos.x, proj.y() - camPos.y, proj.z() - camPos.z);
@@ -499,6 +634,20 @@ public final class MagusClientRenderer {
                     poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
                     poseStack.mulPose(Axis.ZP.rotationDegrees(proj.vy() > 0.1D ? 45.0F : -135.0F));
                     mc.getItemRenderer().renderStatic(ARROW_STACK, ItemDisplayContext.FIXED,
+                            light, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, mc.level, 0);
+                }
+                case THROWN_SWORD -> {
+                    poseStack.scale(1.8F, 1.8F, 1.8F);
+                    float yaw = (float) (Mth.atan2(proj.vz(), proj.vx()) * (180.0D / Math.PI));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees((timeSec * 900.0F) % 360.0F));
+                    mc.getItemRenderer().renderStatic(SWORD_STACK, ItemDisplayContext.FIXED,
+                            light, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, mc.level, 0);
+                }
+                case METEOR_SHARD -> {
+                    poseStack.scale(1.5F, 1.5F, 1.5F);
+                    poseStack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+                    mc.getItemRenderer().renderStatic(FIREBALL_STACK, ItemDisplayContext.FIXED,
                             light, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, mc.level, 0);
                 }
                 default -> {}
@@ -807,18 +956,25 @@ public final class MagusClientRenderer {
     }
 
     private static void renderBeam(PoseStack poseStack, Vec3 camPos,
-                                   MagusSyncPacket.ProjectileEntry proj, float timeSec, boolean fire) {
-        if (MagusShaders.getRainbowLightningShader() == null) return;
+                                   MagusSyncPacket.ProjectileEntry proj, float timeSec, boolean fire, boolean black) {
+        if (black && MagusShaders.getChaosBeamShader() == null) return;
+        if (!black && MagusShaders.getRainbowLightningShader() == null) return;
 
         poseStack.pushPose();
         poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
 
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        if (black) {
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(MagusShaders::getChaosBeamShader);
+            MagusShaders.applyChaosUniforms(timeSec * 1.4F, 0.98F);
+        } else {
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            RenderSystem.setShader(MagusShaders::getRainbowLightningShader);
+            MagusShaders.applyUniforms(timeSec * 2.0F, 1.0F);
+        }
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
-        RenderSystem.setShader(MagusShaders::getRainbowLightningShader);
-        MagusShaders.applyUniforms(timeSec * 2.0F, 1.0F);
 
         Matrix4f mat = poseStack.last().pose();
         Tesselator tesselator = Tesselator.getInstance();
@@ -827,8 +983,8 @@ public final class MagusClientRenderer {
 
         float sx = (float) proj.startX(), sy = (float) proj.startY(), sz = (float) proj.startZ();
         float ex = (float) proj.x(), ey = (float) proj.y(), ez = (float) proj.z();
-        float w = 0.28F;
-        float cr = fire ? 1.0F : 1.0F;
+        float w = black ? 0.36F : 0.28F;
+        float cr = 1.0F;
         float cg = fire ? 0.35F : 1.0F;
         float cb = fire ? 0.08F : 1.0F;
 
@@ -932,9 +1088,12 @@ public final class MagusClientRenderer {
         BufferBuilder buf = tess.getBuilder();
         buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
         float r = 1.25F;
-        float cr = boss.isRedGlowing ? 1.0F : 0.3F;
-        float cg = boss.isRedGlowing ? 0.2F : 0.9F;
-        float cb = boss.isRedGlowing ? 0.2F : 1.0F;
+        float cr = boss.isBwShield ? ((boss.tickCount % 4 < 2) ? 0.95F : 0.05F)
+                : (boss.isBlackShield ? 0.12F : (boss.isRedGlowing ? 1.0F : 0.3F));
+        float cg = boss.isBwShield ? ((boss.tickCount % 4 < 2) ? 0.95F : 0.05F)
+                : (boss.isBlackShield ? 0.03F : (boss.isRedGlowing ? 0.2F : 0.9F));
+        float cb = boss.isBwShield ? ((boss.tickCount % 4 < 2) ? 0.95F : 0.05F)
+                : (boss.isBlackShield ? 0.22F : (boss.isRedGlowing ? 0.2F : 1.0F));
         for (int i = 0; i < 24; i++) {
             float a0 = (float) (i * 2.0D * Math.PI / 24);
             float a1 = (float) ((i + 1) * 2.0D * Math.PI / 24);
@@ -1021,7 +1180,8 @@ public final class MagusClientRenderer {
 
     private static void renderRainbowLightning(PoseStack poseStack, Vec3 camPos,
                                                MagusClientState.LightningEffect effect, float timeSec) {
-        if (MagusShaders.getRainbowLightningShader() == null) return;
+        if (effect.isBlack && MagusShaders.getChaosBeamShader() == null) return;
+        if (!effect.isBlack && MagusShaders.getRainbowLightningShader() == null) return;
 
         float progress = effect.getProgress();
         float alpha = 1.0F - progress * progress;
@@ -1031,11 +1191,17 @@ public final class MagusClientRenderer {
         poseStack.translate(effect.x - camPos.x, effect.y - camPos.y, effect.z - camPos.z);
 
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        if (effect.isBlack) {
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(MagusShaders::getChaosBeamShader);
+            MagusShaders.applyChaosUniforms(timeSec * 1.8F, alpha);
+        } else {
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            RenderSystem.setShader(MagusShaders::getRainbowLightningShader);
+            MagusShaders.applyUniforms(timeSec * 1.5F, alpha);
+        }
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
-        RenderSystem.setShader(MagusShaders::getRainbowLightningShader);
-        MagusShaders.applyUniforms(timeSec * 1.5F, alpha);
 
         Matrix4f mat = poseStack.last().pose();
         Tesselator tesselator = Tesselator.getInstance();
@@ -1106,5 +1272,297 @@ public final class MagusClientRenderer {
             buf.vertex(mat, px[i + 1], py[i + 1], pz[i + 1] + halfWidth).color(brightness, brightness, brightness, 1).uv(1, v1).endVertex();
             buf.vertex(mat, px[i + 1], py[i + 1], pz[i + 1] - halfWidth).color(brightness, brightness, brightness, 1).uv(0, v1).endVertex();
         }
+    }
+
+    private static void renderAfterimage(Minecraft mc, PoseStack poseStack, MultiBufferSource bufferSource,
+                                         Vec3 camPos, MagusSyncPacket.AfterimageEntry after) {
+        if (evokerRoot == null) return;
+        float alpha = after.isIllusion() ? 0.55F : Math.max(0.1F, 0.45F * (1.0F - after.ageTicks() / (float) Math.max(1, after.maxAgeTicks())));
+        poseStack.pushPose();
+        poseStack.translate(after.x() - camPos.x, after.y() - camPos.y, after.z() - camPos.z);
+        poseStack.scale(-0.9375F, -0.9375F, 0.9375F);
+        poseStack.translate(0.0D, -1.501D, 0.0D);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F + after.yaw()));
+
+        evokerArms.visible = true;
+        evokerLeftArm.visible = false;
+        evokerRightArm.visible = false;
+
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(EVOKER_TEXTURE));
+        evokerRoot.render(poseStack, consumer, 0xF000F0, OverlayTexture.NO_OVERLAY, 0.35F, 0.2F, 0.55F, alpha);
+        poseStack.popPose();
+    }
+
+    private static void render4DirectionCircles(PoseStack poseStack, Vec3 camPos,
+                                                  MagusClientState.ClientBoss boss, float timeSec) {
+        if (MagusShaders.getRainbowLightningShader() == null) return;
+        double rad = Math.toRadians(boss.yaw);
+        double fx = -Math.sin(rad), fz = Math.cos(rad);
+        double rx = Math.cos(rad), rz = Math.sin(rad);
+
+        double[][] dirs = {
+                {fx, fz},   // 前 (bit 0)
+                {rx, rz},   // 右 (bit 1)
+                {-rx, -rz}, // 左 (bit 2)
+                {-fx, -fz}  // 後 (bit 3)
+        };
+
+        float conv = boss.circle4ConvergeProgress;
+        for (int i = 0; i < 4; i++) {
+            if ((boss.circle4Mask & (1 << i)) == 0) continue;
+            double ox = Mth.lerp(conv, dirs[i][0] * 2.8D, fx * 2.4D);
+            double oz = Mth.lerp(conv, dirs[i][1] * 2.8D, fz * 2.4D);
+            float yawOffset = i == 0 ? boss.yaw : (i == 1 ? boss.yaw + 90 : (i == 2 ? boss.yaw - 90 : boss.yaw + 180));
+            float finalYaw = Mth.lerp(conv, yawOffset, boss.yaw);
+            renderVerticalMagicCircle(poseStack, camPos,
+                    boss.x + ox, boss.y + 1.4D, boss.z + oz,
+                    finalYaw, 1.3F + conv * 0.6F, timeSec + boss.circle4SpinAngle * 0.01F,
+                    0.85F, 0.2F, 0.95F);
+        }
+    }
+
+    private static void renderGiantLaser(PoseStack poseStack, Vec3 camPos,
+                                         MagusClientState.ClientBoss boss, float timeSec) {
+        if (MagusShaders.getChaosBeamShader() == null) return;
+
+        double rad = Math.toRadians(boss.yaw);
+        Vec3 dir = new Vec3(-Math.sin(rad), -0.18D, Math.cos(rad)).normalize();
+        float sx = (float) boss.x, sy = (float) (boss.y + 1.4D), sz = (float) boss.z;
+        float ex = (float) (sx + dir.x * 42.0D);
+        float ey = (float) (sy + dir.y * 42.0D);
+        float ez = (float) (sz + dir.z * 42.0D);
+
+        poseStack.pushPose();
+        poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
+
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(MagusShaders::getChaosBeamShader);
+        MagusShaders.applyChaosUniforms(timeSec * 1.6F, 1.0F);
+
+        Matrix4f mat = poseStack.last().pose();
+        Tesselator tess = Tesselator.getInstance();
+        BufferBuilder buf = tess.getBuilder();
+        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
+
+        // 黒と白が入り乱れる異常な極太レーザー（直交2面＋斜め2面）
+        float w = 1.65F;
+        buf.vertex(mat, sx - w, sy, sz).color(1, 1, 1, 1).uv(0, 0).endVertex();
+        buf.vertex(mat, sx + w, sy, sz).color(1, 1, 1, 1).uv(1, 0).endVertex();
+        buf.vertex(mat, ex + w, ey, ez).color(1, 1, 1, 1).uv(1, 3).endVertex();
+        buf.vertex(mat, ex - w, ey, ez).color(1, 1, 1, 1).uv(0, 3).endVertex();
+
+        buf.vertex(mat, sx, sy - w, sz).color(1, 1, 1, 1).uv(0, 0).endVertex();
+        buf.vertex(mat, sx, sy + w, sz).color(1, 1, 1, 1).uv(1, 0).endVertex();
+        buf.vertex(mat, ex, ey + w, ez).color(1, 1, 1, 1).uv(1, 3).endVertex();
+        buf.vertex(mat, ex, ey - w, ez).color(1, 1, 1, 1).uv(0, 3).endVertex();
+
+        float wd = w * 0.72F;
+        buf.vertex(mat, sx - wd, sy - wd, sz).color(1, 1, 1, 0.9F).uv(0, 0).endVertex();
+        buf.vertex(mat, sx + wd, sy + wd, sz).color(1, 1, 1, 0.9F).uv(1, 0).endVertex();
+        buf.vertex(mat, ex + wd, ey + wd, ez).color(1, 1, 1, 0.9F).uv(1, 3).endVertex();
+        buf.vertex(mat, ex - wd, ey - wd, ez).color(1, 1, 1, 0.9F).uv(0, 3).endVertex();
+
+        tess.end();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.disableBlend();
+        poseStack.popPose();
+    }
+
+    private static void renderSlashLines(PoseStack poseStack, Vec3 camPos,
+                                         MagusClientState.ClientBoss boss, float timeSec) {
+        poseStack.pushPose();
+        poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
+
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+
+        Matrix4f mat = poseStack.last().pose();
+        Tesselator tess = Tesselator.getInstance();
+        BufferBuilder buf = tess.getBuilder();
+        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+
+        for (MagusSyncPacket.SlashLineEntry line : boss.slashLines) {
+            float prog = Mth.clamp(line.ageTicks() / (float) Math.max(1, line.triggerTicks()), 0.0F, 1.0F);
+            float pulse = 0.75F + 0.25F * Mth.sin(timeSec * 30.0F);
+            int segs = 10;
+            for (int i = 0; i < segs; i++) {
+                float t0 = i / (float) segs;
+                float t1 = (i + 1) / (float) segs;
+                float x0 = (float) Mth.lerp(t0, line.x1(), line.x2());
+                float y0 = (float) Mth.lerp(t0, line.y1(), line.y2());
+                float z0 = (float) Mth.lerp(t0, line.z1(), line.z2());
+                float x1 = (float) Mth.lerp(t1, line.x1(), line.x2());
+                float y1 = (float) Mth.lerp(t1, line.y1(), line.y2());
+                float z1 = (float) Mth.lerp(t1, line.z1(), line.z2());
+
+                // 両端が尖る空間の裂け目
+                float taper0 = Mth.sin(t0 * (float) Math.PI);
+                float taper1 = Mth.sin(t1 * (float) Math.PI);
+                float wOuter0 = 0.22F * taper0 * (1.0F + prog * 0.6F);
+                float wOuter1 = 0.22F * taper1 * (1.0F + prog * 0.6F);
+                float wCore0 = 0.07F * taper0;
+                float wCore1 = 0.07F * taper1;
+
+                // 黒い外縁
+                buf.vertex(mat, x0, y0 - wOuter0, z0).color(0.03F, 0.0F, 0.06F, 0.92F).endVertex();
+                buf.vertex(mat, x0, y0 + wOuter0, z0).color(0.03F, 0.0F, 0.06F, 0.92F).endVertex();
+                buf.vertex(mat, x1, y1 + wOuter1, z1).color(0.03F, 0.0F, 0.06F, 0.92F).endVertex();
+                buf.vertex(mat, x1, y1 - wOuter1, z1).color(0.03F, 0.0F, 0.06F, 0.92F).endVertex();
+
+                // 白く輝く中心裂傷
+                buf.vertex(mat, x0, y0 - wCore0, z0).color(1.0F, 1.0F, 1.0F, pulse).endVertex();
+                buf.vertex(mat, x0, y0 + wCore0, z0).color(1.0F, 1.0F, 1.0F, pulse).endVertex();
+                buf.vertex(mat, x1, y1 + wCore1, z1).color(1.0F, 1.0F, 1.0F, pulse).endVertex();
+                buf.vertex(mat, x1, y1 - wCore1, z1).color(1.0F, 1.0F, 1.0F, pulse).endVertex();
+            }
+        }
+
+        tess.end();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.disableBlend();
+        poseStack.popPose();
+    }
+
+    private static void renderDashTrails(PoseStack poseStack, Vec3 camPos,
+                                         MagusClientState.ClientBoss boss, float timeSec) {
+        poseStack.pushPose();
+        poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
+
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+
+        Matrix4f mat = poseStack.last().pose();
+        Tesselator tess = Tesselator.getInstance();
+        BufferBuilder buf = tess.getBuilder();
+        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+
+        for (MagusSyncPacket.DashTrailEntry tr : boss.dashTrails) {
+            float alpha = Math.max(0.0F, 1.0F - tr.ageTicks() / (float) Math.max(1, tr.maxAgeTicks()));
+            int segs = 12;
+            for (int i = 0; i < segs; i++) {
+                float t0 = i / (float) segs;
+                float t1 = (i + 1) / (float) segs;
+                float x0 = (float) Mth.lerp(t0, tr.x1(), tr.x2());
+                float y0 = (float) Mth.lerp(t0, tr.y1(), tr.y2());
+                float z0 = (float) Mth.lerp(t0, tr.z1(), tr.z2());
+                float x1 = (float) Mth.lerp(t1, tr.x1(), tr.x2());
+                float y1 = (float) Mth.lerp(t1, tr.y1(), tr.y2());
+                float z1 = (float) Mth.lerp(t1, tr.z1(), tr.z2());
+
+                // わずかに稲妻っぽく揺らして点と点を繋ぐ軌跡
+                float j0 = (i == 0) ? 0.0F : Mth.sin(i * 3.7F + timeSec * 40.0F) * 0.25F;
+                float j1 = (i + 1 == segs) ? 0.0F : Mth.sin((i + 1) * 3.7F + timeSec * 40.0F) * 0.25F;
+
+                float wOut = 0.24F * alpha;
+                float wIn = 0.08F * alpha;
+
+                buf.vertex(mat, x0, y0 - wOut + j0, z0).color(0.45F, 0.1F, 0.85F, alpha * 0.75F).endVertex();
+                buf.vertex(mat, x0, y0 + wOut + j0, z0).color(0.45F, 0.1F, 0.85F, alpha * 0.75F).endVertex();
+                buf.vertex(mat, x1, y1 + wOut + j1, z1).color(0.45F, 0.1F, 0.85F, alpha * 0.75F).endVertex();
+                buf.vertex(mat, x1, y1 - wOut + j1, z1).color(0.45F, 0.1F, 0.85F, alpha * 0.75F).endVertex();
+
+                buf.vertex(mat, x0, y0 - wIn + j0, z0).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
+                buf.vertex(mat, x0, y0 + wIn + j0, z0).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
+                buf.vertex(mat, x1, y1 + wIn + j1, z1).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
+                buf.vertex(mat, x1, y1 - wIn + j1, z1).color(1.0F, 1.0F, 1.0F, alpha).endVertex();
+            }
+        }
+
+        tess.end();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        poseStack.popPose();
+    }
+
+    private static void renderBlackSlashProjectile(PoseStack poseStack, Vec3 camPos,
+                                                   MagusSyncPacket.ProjectileEntry proj, float timeSec) {
+        poseStack.pushPose();
+        poseStack.translate(proj.x() - camPos.x, proj.y() - camPos.y, proj.z() - camPos.z);
+        float yaw = (float) (Mth.atan2(proj.vz(), proj.vx()) * (180.0D / Math.PI));
+        poseStack.mulPose(Axis.YP.rotationDegrees(-yaw + 90.0F));
+
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+
+        Tesselator tess = Tesselator.getInstance();
+        BufferBuilder buf = tess.getBuilder();
+
+        if (proj.kind() == MagusEvokerState.ProjectileKind.BLACK_X_SLASH) {
+            // 鋭い三日月弧が2本交差するX字斬撃
+            for (float tilt : new float[]{42.0F, -42.0F}) {
+                poseStack.pushPose();
+                poseStack.mulPose(Axis.ZP.rotationDegrees(tilt));
+                drawCrescentArc(poseStack.last().pose(), tess, buf, 2.1F, 0.55F, 0.75F);
+                poseStack.popPose();
+            }
+        } else {
+            // 巨大な黒い三日月斬撃波
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.ZP.rotationDegrees(15.0F));
+            drawCrescentArc(poseStack.last().pose(), tess, buf, 3.4F, 0.85F, 1.15F);
+            poseStack.popPose();
+        }
+
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.disableBlend();
+        poseStack.popPose();
+    }
+
+    /**
+     * 進行方向(+X)に向かって膨らみ、両端が鋭く尖った三日月型の斬撃弧を描画する。
+     */
+    private static void drawCrescentArc(Matrix4f mat, Tesselator tess, BufferBuilder buf,
+                                        float radius, float thickness, float forwardCurve) {
+        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        int segs = 16;
+        for (int i = 0; i < segs; i++) {
+            float t0 = i / (float) segs;
+            float t1 = (i + 1) / (float) segs;
+            float a0 = Mth.lerp(t0, -1.15F, 1.15F);
+            float a1 = Mth.lerp(t1, -1.15F, 1.15F);
+
+            float taper0 = Mth.sin(t0 * (float) Math.PI);
+            float taper1 = Mth.sin(t1 * (float) Math.PI);
+
+            float y0 = Mth.sin(a0) * radius;
+            float y1 = Mth.sin(a1) * radius;
+            float xFront0 = Mth.cos(a0) * forwardCurve;
+            float xFront1 = Mth.cos(a1) * forwardCurve;
+
+            float xBack0 = xFront0 - thickness * taper0;
+            float xBack1 = xFront1 - thickness * taper1;
+
+            // 外側の漆黒オーラ
+            buf.vertex(mat, xBack0, y0, 0).color(0.03F, 0.0F, 0.06F, 0.92F).endVertex();
+            buf.vertex(mat, xFront0, y0, 0).color(0.55F, 0.05F, 0.25F, 0.92F).endVertex();
+            buf.vertex(mat, xFront1, y1, 0).color(0.55F, 0.05F, 0.25F, 0.92F).endVertex();
+            buf.vertex(mat, xBack1, y1, 0).color(0.03F, 0.0F, 0.06F, 0.92F).endVertex();
+
+            // 刃先の鋭い白閃光
+            float xEdge0 = xFront0 - thickness * 0.22F * taper0;
+            float xEdge1 = xFront1 - thickness * 0.22F * taper1;
+            buf.vertex(mat, xEdge0, y0, 0.01F).color(1.0F, 0.95F, 1.0F, 0.95F).endVertex();
+            buf.vertex(mat, xFront0, y0, 0.01F).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+            buf.vertex(mat, xFront1, y1, 0.01F).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+            buf.vertex(mat, xEdge1, y1, 0.01F).color(1.0F, 0.95F, 1.0F, 0.95F).endVertex();
+        }
+        tess.end();
     }
 }

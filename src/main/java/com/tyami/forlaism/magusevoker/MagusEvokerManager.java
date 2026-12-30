@@ -184,13 +184,30 @@ public final class MagusEvokerManager {
         if (boss.form == 1 && boss.hp < MagusEvokerState.PHASE2_ENTER_HP) {
             MagusEvokerForm2Handler.startTransition(level, boss);
         }
+        // HP 30%以下で第三形態へ移行
+        if (boss.form == 2 && boss.hp <= MagusEvokerState.PHASE3_ENTER_HP) {
+            MagusEvokerForm3Handler.startTransition(level, boss);
+        }
+        // HP 5%以下で最終形態へ移行
+        if (boss.form == 3 && boss.hp <= MagusEvokerState.PHASE4_ENTER_HP) {
+            MagusEvokerForm4Handler.startTransition(level, boss);
+        }
 
         ServerPlayer target = findNearestTarget(level, boss);
         boolean isTransitionFlying = boss.phase == MagusEvokerState.AttackPhase.F2_TRANSITION_RISE
                 || boss.phase == MagusEvokerState.AttackPhase.F2_TRANSITION_METEOR
                 || boss.phase == MagusEvokerState.AttackPhase.F2_TRANSITION_ARENA_CAST
-                || boss.phase == MagusEvokerState.AttackPhase.F2_TRANSITION_CHAOS_LIGHTNING;
-        boolean isSpinning = boss.phase == MagusEvokerState.AttackPhase.F2_INTRO_SPIN_ACTIVE;
+                || boss.phase == MagusEvokerState.AttackPhase.F2_TRANSITION_CHAOS_LIGHTNING
+                || boss.phase == MagusEvokerState.AttackPhase.F3_TRANSITION_RISE
+                || boss.phase == MagusEvokerState.AttackPhase.F3_TRANSITION_CIRCLES
+                || boss.phase == MagusEvokerState.AttackPhase.F3_TRANSITION_CHARGE
+                || boss.phase == MagusEvokerState.AttackPhase.F3_TRANSITION_LASER
+                || boss.phase == MagusEvokerState.AttackPhase.F3_TRANSITION_FALL
+                || boss.phase == MagusEvokerState.AttackPhase.F3_SPEC_SHIELD_BREAK
+                || boss.phase == MagusEvokerState.AttackPhase.F3_PAT_Y5_CAST
+                || boss.form >= 4;
+        boolean isSpinning = boss.phase == MagusEvokerState.AttackPhase.F2_INTRO_SPIN_ACTIVE
+                || boss.phase == MagusEvokerState.AttackPhase.F3_TRANSITION_LASER;
 
         if (target != null && !isSpinning) {
             boss.targetPlayerId = target.getUUID();
@@ -225,6 +242,10 @@ public final class MagusEvokerManager {
         tickBlackHole(level, boss);
         tickObsidianSpikes(boss);
         tickFlameWall(level, boss);
+        tickAfterimages(boss);
+        tickSlashLines(level, boss);
+        tickTempBlocks(level, boss);
+        tickDashTrails(boss);
 
         if (boss.isCasting && boss.tickCount % 2 == 0) {
             level.sendParticles(boss.form >= 2 ? ParticleTypes.FLAME : ParticleTypes.WITCH,
@@ -234,7 +255,13 @@ public final class MagusEvokerManager {
 
         boss.phaseTicks++;
 
-        // 第二形態フェーズなら専用ハンドラに委譲
+        // 最終形態 / 第三形態 / 第二形態フェーズなら専用ハンドラに委譲
+        if (MagusEvokerForm4Handler.tickForm4Phase(level, boss, target)) {
+            return;
+        }
+        if (MagusEvokerForm3Handler.tickForm3Phase(level, boss, target)) {
+            return;
+        }
         if (MagusEvokerForm2Handler.tickForm2Phase(level, boss, target)) {
             return;
         }
@@ -616,9 +643,11 @@ public final class MagusEvokerManager {
             tele.ageTicks++;
             if (tele.ageTicks >= tele.triggerTicks) {
                 // 1秒後に着弾地点へ貫通ビームを発射＆即着弾爆発
-                MagusEvokerState.ProjectileKind kind = tele.fireAttributed
-                        ? MagusEvokerState.ProjectileKind.FIRE_BEAM
-                        : MagusEvokerState.ProjectileKind.BEAM;
+                MagusEvokerState.ProjectileKind kind = tele.reducesMaxHp
+                        ? MagusEvokerState.ProjectileKind.BLACK_BEAM
+                        : (tele.fireAttributed
+                                ? MagusEvokerState.ProjectileKind.FIRE_BEAM
+                                : MagusEvokerState.ProjectileKind.BEAM);
                 MagusEvokerState.ProjectileInstance beam = new MagusEvokerState.ProjectileInstance(
                         kind, tele.targetX, tele.targetY, tele.targetZ, 0.0D, 0.0D, 0.0D, 8);
                 beam.startX = tele.startX;
@@ -636,6 +665,9 @@ public final class MagusEvokerManager {
                     if (p.distanceToSqr(tele.targetX, tele.targetY, tele.targetZ) <= 2.2D * 2.2D) {
                         if (tele.fireAttributed) p.setSecondsOnFire(4);
                         MagusPiercingDamage.applyFixedDamage(p, 8.0F, level);
+                        if (tele.reducesMaxHp) {
+                            MagusPiercingDamage.applyMaxHealthReduction(p, 1.0F, 600L, level);
+                        }
                     }
                 }
                 it.remove();
@@ -718,6 +750,9 @@ public final class MagusEvokerManager {
             if (!proj.frozen) {
                 proj.ageTicks++;
             }
+            if (proj.kind == MagusEvokerState.ProjectileKind.ARROW && !proj.frozen && boss.phase == MagusEvokerState.AttackPhase.F3_SPEC_CLOSE_WALL) {
+                proj.vy -= 0.021D;
+            }
 
             // 追尾爆炎
             if (proj.kind == MagusEvokerState.ProjectileKind.HOMING_FLAME && target != null) {
@@ -732,7 +767,9 @@ public final class MagusEvokerManager {
             proj.y += proj.vy;
             proj.z += proj.vz;
 
-            if (proj.kind == MagusEvokerState.ProjectileKind.BEAM || proj.kind == MagusEvokerState.ProjectileKind.FIRE_BEAM) {
+            if (proj.kind == MagusEvokerState.ProjectileKind.BEAM
+                    || proj.kind == MagusEvokerState.ProjectileKind.FIRE_BEAM
+                    || proj.kind == MagusEvokerState.ProjectileKind.BLACK_BEAM) {
                 if (proj.ageTicks >= proj.maxAgeTicks) {
                     it.remove();
                 }
@@ -789,7 +826,27 @@ public final class MagusEvokerManager {
             }
             case WITHER_SKULL -> {
                 level.sendParticles(ParticleTypes.SMOKE, proj.x, proj.y, proj.z, 6, 0.2D, 0.2D, 0.2D, 0.02D);
-                damageNearbyPlayers(level, proj.x, proj.y - 1.0D, proj.z, 1.5D, 6.0F, false);
+                damageNearbyPlayers(level, proj.x, proj.y - 1.0D, proj.z, 1.5D, 3.0F, false);
+            }
+            case BLACK_X_SLASH -> {
+                level.sendParticles(ParticleTypes.SQUID_INK, proj.x, proj.y, proj.z, 8, 0.3D, 0.3D, 0.3D, 0.05D);
+                damageNearbyPlayers(level, proj.x, proj.y - 1.0D, proj.z, 2.2D, 10.0F, false);
+            }
+            case BLACK_WAVE -> {
+                level.sendParticles(ParticleTypes.SQUID_INK, proj.x, proj.y, proj.z, 10, 0.5D, 0.5D, 0.5D, 0.08D);
+                damageNearbyPlayers(level, proj.x, proj.y - 1.0D, proj.z, 2.8D, 12.0F, false);
+            }
+            case STAR_ORB -> {
+                level.sendParticles(ParticleTypes.END_ROD, proj.x, proj.y, proj.z, 6, 0.2D, 0.2D, 0.2D, 0.05D);
+                damageNearbyPlayers(level, proj.x, proj.y - 1.0D, proj.z, 1.8D, 7.0F, false);
+            }
+            case THROWN_SWORD -> {
+                level.sendParticles(ParticleTypes.CRIT, proj.x, proj.y, proj.z, 10, 0.3D, 0.3D, 0.3D, 0.1D);
+                damageNearbyPlayers(level, proj.x, proj.y - 1.0D, proj.z, 2.2D, 12.0F, false);
+            }
+            case METEOR_SHARD -> {
+                level.sendParticles(ParticleTypes.FLAME, proj.x, proj.y, proj.z, 8, 0.3D, 0.3D, 0.3D, 0.05D);
+                damageNearbyPlayers(level, proj.x, proj.y - 1.0D, proj.z, 2.0D, 8.0F, true);
             }
             case BOOK_LASER -> {
                 level.sendParticles(ParticleTypes.ENCHANTED_HIT, proj.x, proj.y, proj.z, 4, 0.2D, 0.2D, 0.2D, 0.02D);
@@ -819,6 +876,50 @@ public final class MagusEvokerManager {
 
     private static void tickObsidianSpikes(MagusEvokerState boss) {
         boss.obsidianSpikes.removeIf(s -> ++s.ageTicks >= s.maxAgeTicks);
+    }
+
+    private static void tickAfterimages(MagusEvokerState boss) {
+        boss.afterimages.removeIf(a -> ++a.ageTicks >= a.maxAgeTicks);
+    }
+
+    private static void tickDashTrails(MagusEvokerState boss) {
+        boss.dashTrails.removeIf(t -> ++t.ageTicks >= t.maxAgeTicks);
+    }
+
+    private static void tickSlashLines(ServerLevel level, MagusEvokerState boss) {
+        Iterator<MagusEvokerState.DelayedSlashLine> it = boss.slashLines.iterator();
+        while (it.hasNext()) {
+            MagusEvokerState.DelayedSlashLine line = it.next();
+            line.ageTicks++;
+            if (line.ageTicks >= line.triggerTicks) {
+                // ライン上で遅延炸裂
+                for (int i = 0; i <= 4; i++) {
+                    double t = i / 4.0D;
+                    double lx = Mth.lerp(t, line.x1, line.x2);
+                    double ly = Mth.lerp(t, line.y1, line.y2);
+                    double lz = Mth.lerp(t, line.z1, line.z2);
+                    level.sendParticles(ParticleTypes.EXPLOSION, lx, ly, lz, 1, 0, 0, 0, 0);
+                    damageNearbyPlayers(level, lx, ly - 0.8D, lz, 2.0D, 8.0F, false);
+                }
+                level.playSound(null, line.x2, line.y2, line.z2,
+                        SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.0F, 1.4F);
+                it.remove();
+            }
+        }
+    }
+
+    private static void tickTempBlocks(ServerLevel level, MagusEvokerState boss) {
+        long now = level.getGameTime();
+        Iterator<MagusEvokerState.TempBlockEntry> it = boss.tempBlocks.iterator();
+        while (it.hasNext()) {
+            MagusEvokerState.TempBlockEntry e = it.next();
+            if (now >= e.expireGameTime) {
+                if (level.getBlockState(e.pos).is(net.minecraft.world.level.block.Blocks.OBSIDIAN)) {
+                    level.removeBlock(e.pos, false);
+                }
+                it.remove();
+            }
+        }
     }
 
     private static void tickFlameWall(ServerLevel level, MagusEvokerState boss) {
@@ -906,6 +1007,11 @@ public final class MagusEvokerManager {
         damageNearbyPlayers(level, sx, sy, sz, MagusEvokerState.LIGHTNING_RADIUS, 10.0F, false);
     }
 
+    public static void forceCommitSnapshotHpZero(MagusEvokerState boss) {
+        boss.hp = 0.0F;
+        SNAPSHOTS.put(boss.id, boss.createSnapshot());
+    }
+
     public static void handlePlayerAttack(ServerPlayer player, UUID bossId) {
         MagusEvokerState boss = ACTIVE_BOSSES.get(bossId);
         if (boss == null) boss = MIRROR_BOSSES.get(bossId);
@@ -921,7 +1027,19 @@ public final class MagusEvokerManager {
             return;
         }
 
-        if (boss.isShielded) {
+        // 無敵だけど「無敵」って表示しない撃破演出中
+        if (boss.isSilentInvuln) {
+            return;
+        }
+
+        // 最終形態バリア崩壊後の攻撃で撃破シーケンス開始
+        if (boss.barrierBroken) {
+            MagusEvokerForm4Handler.triggerFinalDefeat(level, boss);
+            syncDimension(level);
+            return;
+        }
+
+        if (boss.isShielded || boss.isInfiniteBarrier) {
             level.playSound(null, boss.x, boss.y + 1.0D, boss.z,
                     SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 1.0F, 1.2F);
             level.sendParticles(ParticleTypes.ENCHANTED_HIT,
@@ -1040,6 +1158,24 @@ public final class MagusEvokerManager {
                 spikeEntries.add(new MagusSyncPacket.SpikeEntry(s.x, s.y, s.z, s.ageTicks));
             }
 
+            List<MagusSyncPacket.AfterimageEntry> afterEntries = new ArrayList<>(boss.afterimages.size());
+            for (MagusEvokerState.AfterimageInstance a : boss.afterimages) {
+                afterEntries.add(new MagusSyncPacket.AfterimageEntry(
+                        a.x, a.y, a.z, a.yaw, a.ageTicks, a.maxAgeTicks, a.isIllusion));
+            }
+
+            List<MagusSyncPacket.SlashLineEntry> lineEntries = new ArrayList<>(boss.slashLines.size());
+            for (MagusEvokerState.DelayedSlashLine l : boss.slashLines) {
+                lineEntries.add(new MagusSyncPacket.SlashLineEntry(
+                        l.x1, l.y1, l.z1, l.x2, l.y2, l.z2, l.ageTicks, l.triggerTicks));
+            }
+
+            List<MagusSyncPacket.DashTrailEntry> trailEntries = new ArrayList<>(boss.dashTrails.size());
+            for (MagusEvokerState.DashTrailInstance tr : boss.dashTrails) {
+                trailEntries.add(new MagusSyncPacket.DashTrailEntry(
+                        tr.x1, tr.y1, tr.z1, tr.x2, tr.y2, tr.z2, tr.ageTicks, tr.maxAgeTicks));
+            }
+
             MagusSyncPacket.BlackHoleEntry bhEntry = boss.blackHole != null
                     ? new MagusSyncPacket.BlackHoleEntry(boss.blackHole.x, boss.blackHole.y, boss.blackHole.z,
                             boss.blackHole.remainingTicks, boss.blackHole.maxTicks)
@@ -1067,7 +1203,11 @@ public final class MagusEvokerManager {
                     boss.showFrontMagicCircle,
                     boss.showGiantBook, boss.bookOpenAmount, boss.bookX, boss.bookY, boss.bookZ,
                     boss.bookYaw, boss.bookPitch, boss.isTimeStopped,
-                    fangEntries, teleEntries, projEntries, spikeEntries, bhEntry, fwEntry, cbEntry
+                    boss.isBlackShield, boss.circle4Mask, boss.circle4SpinAngle, boss.circle4ConvergeProgress,
+                    boss.showGiantLaser, boss.laserChargeProgress,
+                    boss.hasDualSwords, boss.hasRedAxe, boss.hasBow, boss.forceThirdPerson,
+                    boss.isBwShield, boss.isInfiniteBarrier, boss.hasRightSwordLeftBook, boss.forceOverheadCamera,
+                    fangEntries, teleEntries, projEntries, spikeEntries, afterEntries, lineEntries, trailEntries, bhEntry, fwEntry, cbEntry
             ));
         }
         FactotumPacketHandler.CHANNEL.send(

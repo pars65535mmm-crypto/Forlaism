@@ -485,13 +485,15 @@ public final class MagusEvokerForm2Handler {
                     boss.castTicks = 0;
                     boss.phase = MagusEvokerState.AttackPhase.F2_PAT_SKULL_FIRE;
                     boss.phaseTicks = 0;
+                    boss.subStep = 0;
                 }
                 return true;
             }
 
             case F2_PAT_SKULL_FIRE -> {
-                // 5秒間(100tick)、2tickごとにウィザースカルをマシンガン連射
-                if (boss.phaseTicks % 2 == 0 && target != null) {
+                // ウィザースカル発射数35発に制限
+                if (boss.phaseTicks % 2 == 0 && boss.subStep < 35 && target != null) {
+                    boss.subStep++;
                     double sx = boss.x + (RNG.nextDouble() - 0.5D) * 1.2D;
                     double sy = boss.y + 1.5D + (RNG.nextDouble() - 0.5D) * 0.6D;
                     double sz = boss.z + (RNG.nextDouble() - 0.5D) * 1.2D;
@@ -507,7 +509,7 @@ public final class MagusEvokerForm2Handler {
                                 SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 0.8F, 1.3F);
                     }
                 }
-                if (boss.phaseTicks >= 100) {
+                if (boss.subStep >= 35 || boss.phaseTicks >= 100) {
                     // 次：2秒詠唱 → 火属性ビーム40連射
                     boss.phase = MagusEvokerState.AttackPhase.F2_PAT_FIRE_BEAM40_CAST;
                     boss.phaseTicks = 0;

@@ -23,6 +23,7 @@ import java.io.IOException;
 public final class MagusShaders {
 
     private static ShaderInstance rainbowLightningShader;
+    private static ShaderInstance chaosBeamShader;
 
     private MagusShaders() {}
 
@@ -37,6 +38,14 @@ public final class MagusShaders {
                     ),
                     s -> rainbowLightningShader = s
             );
+            event.registerShader(
+                    new ShaderInstance(
+                            event.getResourceProvider(),
+                            new ResourceLocation("forlaism", "chaos_beam"),
+                            DefaultVertexFormat.POSITION_COLOR_TEX
+                    ),
+                    s -> chaosBeamShader = s
+            );
         } catch (IOException e) {
             System.err.println("[Forlaism] Failed to load rainbow_lightning shader: " + e.getMessage());
         }
@@ -47,11 +56,24 @@ public final class MagusShaders {
         return rainbowLightningShader;
     }
 
+    @Nullable
+    public static ShaderInstance getChaosBeamShader() {
+        return chaosBeamShader;
+    }
+
     public static void applyUniforms(float time, float alpha) {
-        if (rainbowLightningShader == null) return;
-        AbstractUniform t = rainbowLightningShader.safeGetUniform("EffectTime");
+        applyTo(rainbowLightningShader, time, alpha);
+    }
+
+    public static void applyChaosUniforms(float time, float alpha) {
+        applyTo(chaosBeamShader, time, alpha);
+    }
+
+    private static void applyTo(@Nullable ShaderInstance shader, float time, float alpha) {
+        if (shader == null) return;
+        AbstractUniform t = shader.safeGetUniform("EffectTime");
         if (t != null) t.set(time);
-        AbstractUniform a = rainbowLightningShader.safeGetUniform("EffectAlpha");
+        AbstractUniform a = shader.safeGetUniform("EffectAlpha");
         if (a != null) a.set(alpha);
     }
 }

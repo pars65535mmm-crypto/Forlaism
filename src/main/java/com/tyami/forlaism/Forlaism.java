@@ -1,6 +1,8 @@
 package com.tyami.forlaism;
 
 import com.tyami.forlaism.registry.*;
+import com.tyami.forlaism.reunit.ReunitItems;
+import com.tyami.forlaism.reunit.ReunitTabs;
 import com.tyami.forlaism.screen.AltarCraftScreen;
 import com.tyami.forlaism.screen.FusionMachineScreen;
 import com.tyami.forlaism.screen.InserterScreen;
@@ -62,6 +64,8 @@ public class Forlaism {
         com.tyami.forlaism.registry.ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModEntityTypes.ENTITY_TYPES.register(modEventBus);
         CreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        ReunitItems.register(modEventBus);
+        ReunitTabs.register(modEventBus);
         com.tyami.forlaism.registry.ModLootModifiers.LOOT_MODIFIERS.register(modEventBus);
 
         com.tyami.forlaism.ironsspells.ForlaismKokuAttribute.register(modEventBus);

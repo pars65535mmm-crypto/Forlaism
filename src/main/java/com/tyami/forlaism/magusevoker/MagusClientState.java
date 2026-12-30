@@ -39,10 +39,20 @@ public final class MagusClientState {
         public final double bookX, bookY, bookZ;
         public final float bookYaw, bookPitch;
         public final boolean isTimeStopped;
+        public final boolean isBlackShield;
+        public final int circle4Mask;
+        public final float circle4SpinAngle, circle4ConvergeProgress;
+        public final boolean showGiantLaser;
+        public final float laserChargeProgress;
+        public final boolean hasDualSwords, hasRedAxe, hasBow, forceThirdPerson;
+        public final boolean isBwShield, isInfiniteBarrier, hasRightSwordLeftBook, forceOverheadCamera;
         public final List<MagusSyncPacket.FangEntry> fangs;
         public final List<MagusSyncPacket.TelegraphEntry> telegraphs;
         public final List<MagusSyncPacket.ProjectileEntry> projectiles;
         public final List<MagusSyncPacket.SpikeEntry> spikes;
+        public final List<MagusSyncPacket.AfterimageEntry> afterimages;
+        public final List<MagusSyncPacket.SlashLineEntry> slashLines;
+        public final List<MagusSyncPacket.DashTrailEntry> dashTrails;
         public final MagusSyncPacket.BlackHoleEntry blackHole;
         public final MagusSyncPacket.FlameWallEntry flameWall;
         public final MagusSyncPacket.ClosingBeamEntry closingBeam;
@@ -89,16 +99,35 @@ public final class MagusClientState {
             this.bookYaw = e.bookYaw();
             this.bookPitch = e.bookPitch();
             this.isTimeStopped = e.isTimeStopped();
+            this.isBlackShield = e.isBlackShield();
+            this.circle4Mask = e.circle4Mask();
+            this.circle4SpinAngle = e.circle4SpinAngle();
+            this.circle4ConvergeProgress = e.circle4ConvergeProgress();
+            this.showGiantLaser = e.showGiantLaser();
+            this.laserChargeProgress = e.laserChargeProgress();
+            this.hasDualSwords = e.hasDualSwords();
+            this.hasRedAxe = e.hasRedAxe();
+            this.hasBow = e.hasBow();
+            this.forceThirdPerson = e.forceThirdPerson();
+            this.isBwShield = e.isBwShield();
+            this.isInfiniteBarrier = e.isInfiniteBarrier();
+            this.hasRightSwordLeftBook = e.hasRightSwordLeftBook();
+            this.forceOverheadCamera = e.forceOverheadCamera();
             this.fangs = e.fangs();
             this.telegraphs = e.telegraphs();
             this.projectiles = e.projectiles();
             this.spikes = e.spikes();
+            this.afterimages = e.afterimages();
+            this.slashLines = e.slashLines();
+            this.dashTrails = e.dashTrails();
             this.blackHole = e.blackHole();
             this.flameWall = e.flameWall();
             this.closingBeam = e.closingBeam();
         }
 
         public String getTitle() {
+            if (form >= 4) return MagusEvokerState.BOSS_NAME_FORM4;
+            if (form >= 3) return MagusEvokerState.BOSS_NAME_FORM3;
             return form >= 2 ? MagusEvokerState.BOSS_NAME_FORM2 : MagusEvokerState.BOSS_NAME_FORM1;
         }
 
@@ -112,14 +141,16 @@ public final class MagusClientState {
 
     public static final class LightningEffect {
         public final double x, y, z;
+        public final boolean isBlack;
         public final long startTimeMs;
         public final long seed;
         public static final long DURATION_MS = 650L;
 
-        public LightningEffect(double x, double y, double z, long seed) {
+        public LightningEffect(double x, double y, double z, boolean isBlack, long seed) {
             this.x = x;
             this.y = y;
             this.z = z;
+            this.isBlack = isBlack;
             this.startTimeMs = System.currentTimeMillis();
             this.seed = seed;
         }
@@ -160,8 +191,8 @@ public final class MagusClientState {
         return BOSSES;
     }
 
-    public static void addLightning(double x, double y, double z) {
-        LIGHTNINGS.add(new LightningEffect(x, y, z, System.nanoTime()));
+    public static void addLightning(double x, double y, double z, boolean isBlack) {
+        LIGHTNINGS.add(new LightningEffect(x, y, z, isBlack, System.nanoTime()));
     }
 
     public static List<LightningEffect> getLightnings() {

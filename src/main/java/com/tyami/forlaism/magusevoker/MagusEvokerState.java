@@ -17,9 +17,12 @@ public final class MagusEvokerState {
 
     public static final String BOSS_NAME_FORM1 = "-聖者を裁きし者- アポスタシア";
     public static final String BOSS_NAME_FORM2 = "-愚者を定めし者- アポスタシア";
+    public static final String BOSS_NAME_FORM3 = "-運命に囚われた者- アポスタシア";
+    public static final String BOSS_NAME_FORM4 = "-何者にも成れなかった者- アポスタシア";
     public static final float MAX_HP = 256.0F;
     public static final float PHASE2_ENTER_HP = MAX_HP * 0.7F; // 179.2F
-    public static final float PHASE3_ENTER_HP = MAX_HP * 0.4F; // 102.4F (第二形態は4割まで)
+    public static final float PHASE3_ENTER_HP = MAX_HP * 0.3F; // 76.8F
+    public static final float PHASE4_ENTER_HP = MAX_HP * 0.05F; // 12.8F (HP5%以下で最終形態)
     public static final float MAX_DAMAGE_PER_HIT = 1.0F;
     public static final int HIT_COOLDOWN_TICKS = 5;
 
@@ -78,7 +81,41 @@ public final class MagusEvokerState {
         F2_PAT_TOME_CAST,
         F2_PAT_TOME_FIRE,
         F2_PAT_TIMESTOP_CAST,
-        F2_PAT_TIMESTOP_ACTIVE
+        F2_PAT_TIMESTOP_ACTIVE,
+
+        // ===== 第三形態移行演出 =====
+        F3_TRANSITION_RISE,
+        F3_TRANSITION_CIRCLES,
+        F3_TRANSITION_CHARGE,
+        F3_TRANSITION_LASER,
+        F3_TRANSITION_FALL,
+
+        // ===== 第三形態 特殊行動 =====
+        F3_SPEC_FAR_BEAM,
+        F3_SPEC_SHIELD_BREAK,
+        F3_SPEC_CLOSE_WALL,
+
+        // ===== 第三形態 通常パターン + オリジナル4種 =====
+        F3_PAT_XSLASH_CAST,
+        F3_PAT_XSLASH_CHARGE,
+        F3_PAT_TP_BACK_CAST,
+        F3_PAT_ILLUSION_CAST,
+        F3_PAT_ILLUSION_BEAM,
+        F3_PAT_WAVE3_CAST,
+        F3_PAT_WAVE3_SLASH,
+        F3_PAT_Y5_CAST,
+        F3_PAT_TIMESTOP_DROP_KICK,
+        F3_PAT_RAINBOW66,
+        F3_ORIG_1_CROSS,
+        F3_ORIG_2_STAR,
+        F3_ORIG_3_CLOCK,
+        F3_ORIG_4_RUSH,
+
+        // ===== 最終形態（第四形態） =====
+        F4_TRANSITION_DIALOG,
+        F4_ENDURANCE_MAIN,
+        F4_BARRIER_BROKEN,
+        F4_ENDING_DEFEAT
     }
 
     public enum ProjectileKind {
@@ -91,7 +128,13 @@ public final class MagusEvokerState {
         WITHER_SKULL,
         HOMING_FLAME,
         BOOK_LASER,
-        ARROW
+        ARROW,
+        BLACK_X_SLASH,
+        BLACK_WAVE,
+        BLACK_BEAM,
+        STAR_ORB,
+        THROWN_SWORD,
+        METEOR_SHARD
     }
 
     public static final class FangInstance {
@@ -114,9 +157,18 @@ public final class MagusEvokerState {
         public int ageTicks;
         public final int triggerTicks;
 
+        public boolean damaged = false;
+        public final boolean reducesMaxHp;
+
         public BeamTelegraph(double startX, double startY, double startZ,
                              double targetX, double targetY, double targetZ,
                              boolean fireAttributed, int triggerTicks) {
+            this(startX, startY, startZ, targetX, targetY, targetZ, fireAttributed, false, triggerTicks);
+        }
+
+        public BeamTelegraph(double startX, double startY, double startZ,
+                             double targetX, double targetY, double targetZ,
+                             boolean fireAttributed, boolean reducesMaxHp, int triggerTicks) {
             this.startX = startX;
             this.startY = startY;
             this.startZ = startZ;
@@ -124,6 +176,7 @@ public final class MagusEvokerState {
             this.targetY = targetY;
             this.targetZ = targetZ;
             this.fireAttributed = fireAttributed;
+            this.reducesMaxHp = reducesMaxHp;
             this.triggerTicks = triggerTicks;
         }
     }
@@ -212,6 +265,64 @@ public final class MagusEvokerState {
         }
     }
 
+    public static final class AfterimageInstance {
+        public final double x, y, z;
+        public final float yaw;
+        public int ageTicks;
+        public final int maxAgeTicks;
+        public final boolean isIllusion;
+
+        public AfterimageInstance(double x, double y, double z, float yaw, int maxAgeTicks, boolean isIllusion) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.yaw = yaw;
+            this.maxAgeTicks = maxAgeTicks;
+            this.isIllusion = isIllusion;
+        }
+    }
+
+    public static final class DelayedSlashLine {
+        public final double x1, y1, z1, x2, y2, z2;
+        public int ageTicks;
+        public final int triggerTicks;
+
+        public DelayedSlashLine(double x1, double y1, double z1, double x2, double y2, double z2, int triggerTicks) {
+            this.x1 = x1;
+            this.y1 = y1;
+            this.z1 = z1;
+            this.x2 = x2;
+            this.y2 = y2;
+            this.z2 = z2;
+            this.triggerTicks = triggerTicks;
+        }
+    }
+
+    public static final class TempBlockEntry {
+        public final net.minecraft.core.BlockPos pos;
+        public final long expireGameTime;
+
+        public TempBlockEntry(net.minecraft.core.BlockPos pos, long expireGameTime) {
+            this.pos = pos;
+            this.expireGameTime = expireGameTime;
+        }
+    }
+
+    public static final class DashTrailInstance {
+        public final double x1, y1, z1, x2, y2, z2;
+        public int ageTicks;
+        public final int maxAgeTicks = 10;
+
+        public DashTrailInstance(double x1, double y1, double z1, double x2, double y2, double z2) {
+            this.x1 = x1;
+            this.y1 = y1;
+            this.z1 = z1;
+            this.x2 = x2;
+            this.y2 = y2;
+            this.z2 = z2;
+        }
+    }
+
     public final UUID id;
     public final ResourceKey<Level> dimension;
 
@@ -253,6 +364,43 @@ public final class MagusEvokerState {
     public float bookYaw, bookPitch;
     public boolean isTimeStopped = false;
 
+    // 第三形態固有フィールド
+    public boolean isBlackShield = false;
+    public int circle4Mask = 0;
+    public float circle4SpinAngle = 0.0F;
+    public float circle4ConvergeProgress = 0.0F;
+    public boolean showGiantLaser = false;
+    public float laserChargeProgress = 0.0F;
+    public boolean hasDualSwords = false;
+    public boolean hasRedAxe = false;
+    public boolean hasBow = false;
+    public boolean forceThirdPerson = false;
+    public int closeStayTicks = 0;
+    public int shieldReactionCooldown = 0;
+    public double savedTargetX, savedTargetY, savedTargetZ;
+    public int savedPatternIndex = 0;
+
+    // 最終形態固有フィールド
+    public boolean isBwShield = false;
+    public boolean isInfiniteBarrier = false;
+    public boolean barrierBroken = false;
+    public boolean isSilentInvuln = false;
+    public boolean hasRightSwordLeftBook = false;
+    public boolean forceOverheadCamera = false;
+    public int enduranceStep = 0;
+    public int enduranceTicks = 0;
+    public double circleAngle = 0.0D;
+    public final List<double[]> pillarCoords = new ArrayList<>();
+    public double chargeDirX, chargeDirZ;
+    public boolean chargeHit = false;
+    public double meteorCenterX, meteorCenterY, meteorCenterZ;
+    public double jumpVelY = 0.0D;
+
+    public final List<AfterimageInstance> afterimages = new ArrayList<>();
+    public final List<DelayedSlashLine> slashLines = new ArrayList<>();
+    public final List<TempBlockEntry> tempBlocks = new ArrayList<>();
+    public final List<DashTrailInstance> dashTrails = new ArrayList<>();
+
     public double fangCurX, fangCurY, fangCurZ;
     public double transitionBaseY;
     public int dialogIndex = 0;
@@ -286,6 +434,8 @@ public final class MagusEvokerState {
     }
 
     public String getCurrentTitle() {
+        if (form >= 4) return BOSS_NAME_FORM4;
+        if (form >= 3) return BOSS_NAME_FORM3;
         return form >= 2 ? BOSS_NAME_FORM2 : BOSS_NAME_FORM1;
     }
 
