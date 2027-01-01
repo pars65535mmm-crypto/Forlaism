@@ -307,7 +307,7 @@ public final class MagusEvokerForm2Handler {
                     level.playSound(null, boss.x, boss.y, boss.z,
                             SoundEvents.RESPAWN_ANCHOR_DEPLETE.get(), SoundSource.HOSTILE, 1.5F, 0.7F);
                     for (ServerPlayer p : level.players()) {
-                        if (p.isSpectator()) continue;
+                        if (!MagusEvokerManager.isBossTarget(p)) continue;
                         if (p.distanceToSqr(boss.x, boss.y, boss.z) <= 6.2D * 6.2D) {
                             p.setSecondsOnFire(5);
                             MagusPiercingDamage.applyFixedDamage(p, 12.0F, level);
@@ -412,7 +412,7 @@ public final class MagusEvokerForm2Handler {
                             SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.8F, 0.6F);
                     level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, boss.x, boss.y + 0.5D, boss.z, 1, 0, 0, 0, 0);
                     for (ServerPlayer p : level.players()) {
-                        if (p.isSpectator()) continue;
+                        if (!MagusEvokerManager.isBossTarget(p)) continue;
                         if (p.distanceToSqr(boss.x, boss.y, boss.z) <= 7.0D * 7.0D) {
                             p.setSecondsOnFire(4);
                             MagusPiercingDamage.applyFixedDamage(p, 14.0F, level);
@@ -453,7 +453,7 @@ public final class MagusEvokerForm2Handler {
                     // 6本のビーム線に接触したら貫通火炎ダメージ
                     if (boss.closingBeamSet.ageTicks % 6 == 0) {
                         for (ServerPlayer p : level.players()) {
-                            if (p.isSpectator()) continue;
+                            if (!MagusEvokerManager.isBossTarget(p)) continue;
                             double dist = Math.hypot(p.getX() - boss.closingBeamSet.centerX, p.getZ() - boss.closingBeamSet.centerZ);
                             if (Math.abs(dist - boss.closingBeamSet.currentRadius) <= 1.1D) {
                                 p.setSecondsOnFire(3);
@@ -694,7 +694,7 @@ public final class MagusEvokerForm2Handler {
             case F2_PAT_TIMESTOP_ACTIVE -> {
                 // 2秒(40tick)時間停止: プレイヤーを静止させ、矢も空中で静止させる
                 for (ServerPlayer p : level.players()) {
-                    if (p.isSpectator()) continue;
+                    if (!MagusEvokerManager.isBossTarget(p)) continue;
                     p.setDeltaMovement(0.0D, 0.0D, 0.0D);
                     p.hurtMarked = true;
                 }
@@ -835,7 +835,7 @@ public final class MagusEvokerForm2Handler {
                 SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 1.4F, 1.1F);
         double r = MagusEvokerState.LIGHTNING_RADIUS;
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator()) continue;
+            if (!MagusEvokerManager.isBossTarget(player)) continue;
             double dx = player.getX() - sx;
             double dz = player.getZ() - sz;
             double dy = Math.abs(player.getY() - sy);

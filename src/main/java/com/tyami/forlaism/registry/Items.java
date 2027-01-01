@@ -1781,6 +1781,13 @@ public static final RegistryObject<Item> PHOTON_FLIGHT_DEVICE =
 public static final RegistryObject<Item> SLUMBER_GENERATOR =
         ITEMS.register("slumber_generator", () -> new net.minecraft.world.item.BlockItem(Blocks.SLUMBER_GENERATOR.get(), new Item.Properties()));
 
+// ===== 呪いのゾンビの卵（ゾンビのスポーンエッグそっくり） =====
+public static final RegistryObject<Item> DOOM_EGG =
+        ITEMS.register("doom_egg",
+                () -> new com.tyami.forlaism.item.DoomEggItem(
+                        new Item.Properties().stacksTo(1).fireResistant()
+                ));
+
 }
 
 

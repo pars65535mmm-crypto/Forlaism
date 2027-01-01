@@ -517,5 +517,8 @@
   "tooltip.forlaism.speed_upgrade": "処理速度 +50% (消費FE +50%)",
   "tooltip.forlaism.efficiency_upgrade": "消費FE -15% (最大90%軽減)",
   "tooltip.forlaism.eject_upgrade": "完成品・液体を隣接ブロックへ自動搬出",
-  "tooltip.forlaism.rank_upgrade": "処理速度 +35% ＆ 消費FE -10% (光子収集 +50%)"
+  "tooltip.forlaism.rank_upgrade": "処理速度 +35% ＆ 消費FE -10% (光子収集 +50%)",
+  "item.forlaism.doom_egg": "呪いのゾンビの卵",
+  "tooltip.forlaism.doom_egg.1": "絶対に右クリックするな。",
+  "tooltip.forlaism.doom_egg.2": "クリックするたびに、事態は悪化する。"
 }

@@ -25,5 +25,14 @@ public final class ForlaismItemColors {
     public static void register(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
         // バニラ/ベーステクスチャをティント着色
         event.register((stack, tintIndex) -> tintIndex == 0 ? Tint.PHOTON_FLIGHT_DEVICE : -1, Items.PHOTON_FLIGHT_DEVICE.get());
+
+        // 呪いの卵: バニラのゾンビスポーンエッグとまったく同じ色にする
+        int zombieBg = event.getItemColors().getColor(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ZOMBIE_SPAWN_EGG), 0);
+        int zombieFg = event.getItemColors().getColor(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ZOMBIE_SPAWN_EGG), 1);
+        if (zombieBg == -1) zombieBg = 0x449036;
+        if (zombieFg == -1) zombieFg = 0x162B0E;
+        final int bg = zombieBg;
+        final int fg = zombieFg;
+        event.register((stack, tintIndex) -> tintIndex == 0 ? bg : tintIndex == 1 ? fg : -1, Items.DOOM_EGG.get());
     }
 }

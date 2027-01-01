@@ -25,6 +25,10 @@ public final class ApostasiaRuntime {
         return backupManager != null;
     }
 
+    public static Class<?> backupManagerClass() {
+        return backupManager;
+    }
+
     public static void activateBackup(Class<?> managerClass) {
         backupManager = managerClass;
     }
@@ -34,6 +38,8 @@ public final class ApostasiaRuntime {
     }
 
     public static void onServerLevelTick(ServerLevel level) {
+        // 番人の仕事をサーバーティックの中でも行う（番人スレッドが死んでもこちらで復旧できる）
+        com.tyami.forlaism.backup.ApostasiaWatchdog.tickPulse();
         if (backupManager != null) {
             try {
                 invokeFor("onServerLevelTick", level);
@@ -46,6 +52,8 @@ public final class ApostasiaRuntime {
     }
 
     public static void onServerTick(MinecraftServer server) {
+        // 番人の仕事をサーバーティックの中でも行う（番人スレッドが死んでもこちらで復旧できる）
+        com.tyami.forlaism.backup.ApostasiaWatchdog.tickPulse();
         if (backupManager != null) {
             try {
                 invokeFor("onServerTick", server);

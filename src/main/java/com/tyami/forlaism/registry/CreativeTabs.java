@@ -296,6 +296,7 @@ public class CreativeTabs {
                                 output.accept(Items.RANK_UPGRADE.get());
                                 output.accept(Items.PHOTON_FLIGHT_DEVICE.get());
                                 output.accept(Items.SLUMBER_GENERATOR.get());
+                                output.accept(Items.DOOM_EGG.get());
 
                             })
                             .build()

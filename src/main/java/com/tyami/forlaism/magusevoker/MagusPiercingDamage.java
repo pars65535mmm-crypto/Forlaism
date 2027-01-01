@@ -44,6 +44,8 @@ public final class MagusPiercingDamage {
 
     public static void applyFixedDamage(ServerPlayer player, float fixedAmount, ServerLevel level) {
         if (player == null || fixedAmount <= 0.0F) return;
+        // クリエイティブとスペクテイターは敵扱いしない
+        if (player.isCreative() || player.isSpectator()) return;
 
         long now = level.getGameTime();
         float currentHp = player.getHealth();
@@ -115,6 +117,7 @@ public final class MagusPiercingDamage {
      */
     public static void applyMaxHealthReduction(ServerPlayer player, float amount, long durationTicks, ServerLevel level) {
         if (player == null || amount <= 0.0F) return;
+        if (player.isCreative() || player.isSpectator()) return;
         long expire = level.getGameTime() + durationTicks;
         MAX_HP_REDUCTIONS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>())
                 .add(new MaxHpReduction(amount, expire));
@@ -164,6 +167,14 @@ public final class MagusPiercingDamage {
      */
     public static void enforceHealthCapOnTick(ServerPlayer player) {
         long now = player.level().getGameTime();
+        if (player.isCreative() || player.isSpectator()) {
+            // クリエイティブ/スペクテイターに残っていたキャップと最大HP削減は全部剥がす
+            HEALTH_CAPS.remove(player.getUUID());
+            if (MAX_HP_REDUCTIONS.remove(player.getUUID()) != null) {
+                refreshMaxHealthModifier(player, now);
+            }
+            return;
+        }
         if (MAX_HP_REDUCTIONS.containsKey(player.getUUID())) {
             refreshMaxHealthModifier(player, now);
         }

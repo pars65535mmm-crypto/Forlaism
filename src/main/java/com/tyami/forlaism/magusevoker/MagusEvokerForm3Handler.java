@@ -205,7 +205,7 @@ public final class MagusEvokerForm3Handler {
                 Vec3 dir = new Vec3(-Math.sin(rad), -0.18D, Math.cos(rad)).normalize();
                 Vec3 start = new Vec3(boss.x, boss.y + 1.4D, boss.z);
                 for (ServerPlayer p : level.players()) {
-                    if (p.isSpectator()) continue;
+                    if (!MagusEvokerManager.isBossTarget(p)) continue;
                     Vec3 pPos = new Vec3(p.getX(), p.getY() + 0.9D, p.getZ());
                     if (distanceToSegment(pPos, start, start.add(dir.scale(42.0D))) <= 1.5D) {
                         MagusPiercingDamage.applyFixedDamage(p, 99999.0F, level);
@@ -274,7 +274,7 @@ public final class MagusEvokerForm3Handler {
                             SoundEvents.SHIELD_BREAK, SoundSource.HOSTILE, 1.8F, 0.7F);
                     level.sendParticles(ParticleTypes.EXPLOSION, boss.x, boss.y + 0.5D, boss.z, 4, 0.5D, 0.3D, 0.5D, 0.0D);
                     for (ServerPlayer p : level.players()) {
-                        if (p.isSpectator()) continue;
+                        if (!MagusEvokerManager.isBossTarget(p)) continue;
                         if (p.distanceToSqr(boss.x, boss.y, boss.z) <= 4.0D * 4.0D) {
                             if (p.isBlocking()) {
                                 p.stopUsingItem();
@@ -502,7 +502,7 @@ public final class MagusEvokerForm3Handler {
 
             case F3_PAT_TIMESTOP_DROP_KICK -> {
                 for (ServerPlayer p : level.players()) {
-                    if (p.isSpectator()) continue;
+                    if (!MagusEvokerManager.isBossTarget(p)) continue;
                     p.setDeltaMovement(0.0D, 0.0D, 0.0D);
                     p.hurtMarked = true;
                 }
@@ -615,7 +615,7 @@ public final class MagusEvokerForm3Handler {
                     level.playSound(null, boss.strikeX, boss.strikeY, boss.strikeZ,
                             SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2.0F, 0.6F);
                     for (ServerPlayer p : level.players()) {
-                        if (p.isSpectator()) continue;
+                        if (!MagusEvokerManager.isBossTarget(p)) continue;
                         if (p.distanceToSqr(boss.strikeX, boss.strikeY, boss.strikeZ) <= 3.0D * 3.0D) {
                             MagusPiercingDamage.applyFixedDamage(p, 10.0F, level);
                             MagusPiercingDamage.applyMaxHealthReduction(p, 1.0F, 600L, level);
@@ -774,7 +774,7 @@ public final class MagusEvokerForm3Handler {
                 SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 1.2F, 1.15F);
         double r = MagusEvokerState.LIGHTNING_RADIUS;
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator()) continue;
+            if (!MagusEvokerManager.isBossTarget(player)) continue;
             double dx = player.getX() - sx;
             double dz = player.getZ() - sz;
             double dy = Math.abs(player.getY() - sy);

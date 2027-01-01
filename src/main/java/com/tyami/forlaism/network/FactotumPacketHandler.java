@@ -199,6 +199,13 @@ public class FactotumPacketHandler {
                 .consumerMainThread(MagusAttackPacket::handle)
                 .add();
 
+        // 呪いのゾンビの卵: 段階演出をクリックした本人へ
+        CHANNEL.messageBuilder(DoomEggPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(DoomEggPacket::new)
+                .encoder(DoomEggPacket::encode)
+                .consumerMainThread(DoomEggPacket::handle)
+                .add();
+
         
 
                 // BloodMoon 同期

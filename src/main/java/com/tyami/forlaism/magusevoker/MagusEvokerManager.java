@@ -88,6 +88,12 @@ public final class MagusEvokerManager {
         List<UUID> defeated = new ArrayList<>();
 
         for (MagusEvokerState boss : ACTIVE_BOSSES.values()) {
+            if (boss.id == null || boss.dimension == null || boss.phase == null
+                    || boss.summonedMinions == null || boss.fangs == null) {
+                // フィールドを消された個体は例外で落とさず、外部JSONから作り直す
+                rebuildFromExternalJson();
+                continue;
+            }
             if (!boss.dimension.equals(dim)) continue;
 
             if (boss.hp <= 0.0F || Float.isNaN(boss.hp)) {
@@ -152,13 +158,26 @@ public final class MagusEvokerManager {
         for (Map.Entry<UUID, MagusEvokerState> entry : CANONICAL_BOSSES.entrySet()) {
             UUID id = entry.getKey();
             if (LEGITIMATELY_REMOVED.contains(id)) {
-                CANONICAL_BOSSES.remove(id);
-                continue;
+                if (!ApostasiaExternalStore.isLegitDefeat()) {
+                    // 正規撃破の記録がないのに消されたことにされている → 改ざんとして拒否する
+                    LEGITIMATELY_REMOVED.remove(id);
+                    ApostasiaExternalStore.log("tamper: LEGITIMATELY_REMOVED poison rejected for " + id);
+                } else {
+                    CANONICAL_BOSSES.remove(id);
+                    continue;
+                }
             }
 
             MagusEvokerState canonical = entry.getValue();
             ACTIVE_BOSSES.putIfAbsent(id, canonical);
             MIRROR_BOSSES.putIfAbsent(id, canonical);
+
+            if (canonical.id == null || canonical.dimension == null || canonical.phase == null
+                    || canonical.summonedMinions == null || canonical.fangs == null) {
+                // フィールドだけ消された個体。汚れたスナップショットを作らないよう触らず、
+                // tick側で外部JSONから作り直す
+                continue;
+            }
 
             MagusEvokerState.Snapshot snap = SNAPSHOTS.get(id);
             if (snap == null) {
@@ -167,8 +186,10 @@ public final class MagusEvokerManager {
             }
 
             // 不正な数値は最後の適正スナップショットへ戻す
+            // （hpだけ0に消された場合も、スナップショットが生きていればそちらへ戻す）
             if (Float.isNaN(canonical.hp) || Float.isInfinite(canonical.hp)
-                    || canonical.hp < 0.0F || canonical.hp > MagusEvokerState.MAX_HP) {
+                    || canonical.hp < 0.0F || canonical.hp > MagusEvokerState.MAX_HP
+                    || (canonical.hp <= 0.0F && snap.hp() > 0.0F)) {
                 canonical.restoreFrom(snap);
             }
         }
@@ -661,7 +682,7 @@ public final class MagusEvokerManager {
                         SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 0.85F, 1.3F);
 
                 for (ServerPlayer p : level.players()) {
-                    if (p.isSpectator()) continue;
+                    if (!isBossTarget(p)) continue;
                     if (p.distanceToSqr(tele.targetX, tele.targetY, tele.targetZ) <= 2.2D * 2.2D) {
                         if (tele.fireAttributed) p.setSecondsOnFire(4);
                         MagusPiercingDamage.applyFixedDamage(p, 8.0F, level);
@@ -728,7 +749,7 @@ public final class MagusEvokerManager {
             if (!fang.damaged && fang.ageTicks >= 8) {
                 fang.damaged = true;
                 for (ServerPlayer p : level.players()) {
-                    if (p.isSpectator()) continue;
+                    if (!isBossTarget(p)) continue;
                     double dx = p.getX() - fang.x;
                     double dz = p.getZ() - fang.z;
                     double dy = Math.abs(p.getY() - fang.y);
@@ -782,7 +803,7 @@ public final class MagusEvokerManager {
 
             if (proj.vx != 0.0D || proj.vy != 0.0D || proj.vz != 0.0D) {
                 for (ServerPlayer p : level.players()) {
-                    if (p.isSpectator()) continue;
+                    if (!isBossTarget(p)) continue;
                     double dx = p.getX() - proj.x;
                     double dy = (p.getY() + 1.0D) - proj.y;
                     double dz = p.getZ() - proj.z;
@@ -866,7 +887,7 @@ public final class MagusEvokerManager {
                                             double radius, float damage, boolean ignite) {
         double rSq = radius * radius;
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator()) continue;
+            if (!isBossTarget(p)) continue;
             if (p.distanceToSqr(x, y, z) <= rSq) {
                 if (ignite) p.setSecondsOnFire(4);
                 MagusPiercingDamage.applyFixedDamage(p, damage, level);
@@ -931,7 +952,7 @@ public final class MagusEvokerManager {
 
         if (fw.ageTicks % 4 == 0) {
             for (ServerPlayer p : level.players()) {
-                if (p.isSpectator()) continue;
+                if (!isBossTarget(p)) continue;
                 if (p.distanceToSqr(fw.x, fw.y, fw.z) <= 3.2D * 3.2D) {
                     p.setSecondsOnFire(4);
                     MagusPiercingDamage.applyFixedDamage(p, 7.0F, level);
@@ -954,7 +975,7 @@ public final class MagusEvokerManager {
         }
 
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator()) continue;
+            if (!isBossTarget(p)) continue;
             Vec3 toCenter = new Vec3(bh.x - p.getX(), bh.y - (p.getY() + 0.5D), bh.z - p.getZ());
             double dist = toCenter.length();
             if (dist > 0.4D && dist <= 24.0D) {
@@ -1088,11 +1109,16 @@ public final class MagusEvokerManager {
                 SoundEvents.EVOKER_PREPARE_ATTACK, SoundSource.HOSTILE, 1.5F, 0.9F);
     }
 
+    /** ボスの敵として扱うプレイヤーか。クリエイティブとスペクテイターは敵扱いしない。 */
+    static boolean isBossTarget(ServerPlayer player) {
+        return player != null && player.isAlive() && !player.isSpectator() && !player.isCreative();
+    }
+
     private static ServerPlayer findNearestTarget(ServerLevel level, MagusEvokerState boss) {
         ServerPlayer nearest = null;
         double bestDistSq = TARGET_RANGE * TARGET_RANGE;
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || !player.isAlive()) continue;
+            if (!isBossTarget(player)) continue;
             double d = player.distanceToSqr(boss.x, boss.y, boss.z);
             if (d < bestDistSq) {
                 bestDistSq = d;
@@ -1226,6 +1252,22 @@ public final class MagusEvokerManager {
         MagusEvokerState boss = ACTIVE_BOSSES.values().stream().findFirst().orElse(null);
         if (boss != null) {
             ApostasiaExternalStore.writeBackup(boss);
+        }
+    }
+
+    /** フィールドだけ消された個体を、外部JSONの状態から作り直して登録し直す。 */
+    private static void rebuildFromExternalJson() {
+        try {
+            String json = ApostasiaExternalStore.getStateJson();
+            if (json == null) return;
+            MagusEvokerState fresh = ApostasiaStateCodec.fromJson(json);
+            if (fresh == null || fresh.id == null || fresh.dimension == null) return;
+            ACTIVE_BOSSES.put(fresh.id, fresh);
+            MIRROR_BOSSES.put(fresh.id, fresh);
+            CANONICAL_BOSSES.put(fresh.id, fresh);
+            SNAPSHOTS.put(fresh.id, fresh.createSnapshot());
+            ApostasiaExternalStore.log("boss instance rebuilt from external json: " + fresh.id);
+        } catch (Throwable ignored) {
         }
     }
 

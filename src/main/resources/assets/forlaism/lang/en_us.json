@@ -287,5 +287,8 @@
   "tooltip.forlaism.speed_upgrade": "Processing Speed +50% (Energy Cost +50%)",
   "tooltip.forlaism.efficiency_upgrade": "Energy Cost -15% (up to 90% reduction)",
   "tooltip.forlaism.eject_upgrade": "Auto-ejects outputs/fluids to adjacent blocks",
-  "tooltip.forlaism.rank_upgrade": "Speed +35% & Energy Cost -10% (Collector +50%)"
+  "tooltip.forlaism.rank_upgrade": "Speed +35% & Energy Cost -10% (Collector +50%)",
+  "item.forlaism.doom_egg": "Doomed Zombie Egg",
+  "tooltip.forlaism.doom_egg.1": "Do NOT right-click this.",
+  "tooltip.forlaism.doom_egg.2": "Seriously. It gets worse every time."
 }

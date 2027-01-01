@@ -657,7 +657,7 @@ public final class MagusEvokerForm4Handler {
                 SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 1.0F, isBlack ? 0.65F : 1.2F);
         double r = MagusEvokerState.LIGHTNING_RADIUS;
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator()) continue;
+            if (!MagusEvokerManager.isBossTarget(player)) continue;
             double dx = player.getX() - sx;
             double dz = player.getZ() - sz;
             double dy = Math.abs(player.getY() - sy);
